@@ -1,0 +1,61 @@
+{
+  "common": {
+    "appName": "TapSwap Coin",
+    "tagline": "Tukar token tatap muka dengan harga wajar dari CoinGecko",
+    "continue": "Lanjut",
+    "cancel": "Batal",
+    "confirm": "Konfirmasi",
+    "search": "Cari",
+    "noResults": "Tidak ada hasil",
+    "close": "Tutup"
+  },
+  "connect": {
+    "point1": "Pindai QR atau tempelkan ponsel untuk bertukar dengan orang di depanmu.",
+    "point2": "Lihat harga wajar dan cek keamanan setiap token sebelum kamu menandatangani.",
+    "point3": "Kedua sisi berpindah dalam satu transaksi Solana. Tidak ada yang harus kirim duluan."
+  },
+  "wallet": {
+    "noWallet": "Tidak ada dompet Solana di ponsel ini. Pasang satu (di emulator: Fake Wallet) lalu coba lagi.",
+    "couldNotOpen": "Dompet tidak bisa dibuka. Silakan coba lagi.",
+    "walletError": "Dompet melaporkan kesalahan. Silakan coba lagi.",
+    "waitingTitle": "Menunggu dompetmu…",
+    "waitingChannel": "Permintaan dompet"
+  },
+  "home": {
+    "yourWallet": "Dompetmu",
+    "network": "Solana devnet",
+    "addressCopied": "Alamat disalin",
+    "disconnect": "Putuskan dompet",
+    "makeOffer": "Buat tawaran",
+    "scanOffer": "Pindai tawaran",
+    "demoSwap": "Coba tukar demo",
+    "tokens": "Token",
+    "pricesUnavailable": "Harga tidak tersedia",
+    "pullToRetry": "Tarik ke bawah untuk mencoba lagi."
+  },
+  "market": {
+    "dataBy": "Data harga dari"
+  },
+  "scan": {
+    "cameraNeeded": "Izinkan kamera untuk memindai kode QR.",
+    "allowCamera": "Izinkan kamera",
+    "scanQr": "Pindai kode QR",
+    "pointCamera": "Arahkan kamera ke kode QR",
+    "fromGallery": "Pilih dari galeri",
+    "flashlight": "Senter",
+    "noQrInImage": "Tidak ada kode QR di foto ini.",
+    "cameraBlocked": "Akses kamera dimatikan. Izinkan di pengaturan ponsel, atau pilih foto dari galeri."
+  },
+  "appMessage": {
+    "errorTitle": "Terjadi kesalahan",
+    "errorDesc": "Silakan coba lagi.",
+    "comingSoon": "Segera hadir"
+  },
+  "api": {
+    "notOnCoinGecko": "Token ini tidak ditemukan di CoinGecko.",
+    "marketUnavailable": "Data pasar sedang tidak tersedia. Coba lagi sebentar lagi.",
+    "invalidToken": "Ini bukan alamat token yang valid.",
+    "timeout": "Server tidak merespons. Coba lagi.",
+    "network": "Tidak bisa menghubungi server. Periksa internetmu."
+  }
+}

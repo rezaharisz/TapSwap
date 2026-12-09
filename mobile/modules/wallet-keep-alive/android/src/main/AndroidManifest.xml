@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+  <application>
+    <!-- shortService (Android 14+): no extra permission, and Android stops it after about 3 minutes at most. -->
+    <service
+      android:name="com.rezadev.walletkeepalive.WalletKeepAliveService"
+      android:exported="false"
+      android:foregroundServiceType="shortService" />
+  </application>
+</manifest>

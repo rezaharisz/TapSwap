@@ -1,0 +1,61 @@
+{
+  "common": {
+    "appName": "TapSwap Coin",
+    "tagline": "Face-to-face token swaps at a fair CoinGecko price",
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "search": "Search",
+    "noResults": "No results",
+    "close": "Close"
+  },
+  "connect": {
+    "point1": "Scan a QR or tap phones to swap with the person in front of you.",
+    "point2": "See the fair price and a safety check on every token before you sign.",
+    "point3": "Both sides move in one Solana transaction. Nobody has to send first."
+  },
+  "wallet": {
+    "noWallet": "No Solana wallet found on this phone. Install one (on an emulator: Fake Wallet) and try again.",
+    "couldNotOpen": "Could not open the wallet. Please try again.",
+    "walletError": "The wallet reported an error. Please try again.",
+    "waitingTitle": "Waiting for your wallet…",
+    "waitingChannel": "Wallet requests"
+  },
+  "home": {
+    "yourWallet": "Your wallet",
+    "network": "Solana devnet",
+    "addressCopied": "Address copied",
+    "disconnect": "Disconnect wallet",
+    "makeOffer": "Make offer",
+    "scanOffer": "Scan offer",
+    "demoSwap": "Try a demo swap",
+    "tokens": "Tokens",
+    "pricesUnavailable": "Prices are unavailable",
+    "pullToRetry": "Pull down to try again."
+  },
+  "market": {
+    "dataBy": "Price data by"
+  },
+  "scan": {
+    "cameraNeeded": "Allow the camera to scan QR codes.",
+    "allowCamera": "Allow camera",
+    "scanQr": "Scan QR code",
+    "pointCamera": "Point the camera at a QR code",
+    "fromGallery": "Choose from gallery",
+    "flashlight": "Flashlight",
+    "noQrInImage": "No QR code found in this photo.",
+    "cameraBlocked": "Camera access is turned off. Allow it in the phone settings, or choose a photo from the gallery."
+  },
+  "appMessage": {
+    "errorTitle": "Something went wrong",
+    "errorDesc": "Please try again.",
+    "comingSoon": "Coming soon"
+  },
+  "api": {
+    "notOnCoinGecko": "This token was not found on CoinGecko.",
+    "marketUnavailable": "Market data is unavailable right now. Try again in a moment.",
+    "invalidToken": "This is not a valid token address.",
+    "timeout": "The server did not respond. Try again.",
+    "network": "Cannot reach the server. Check your internet."
+  }
+}
