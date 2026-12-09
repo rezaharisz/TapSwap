@@ -3,9 +3,11 @@ import { useDispatch, useSelector } from 'react-redux';
 import * as Clipboard from 'expo-clipboard';
 import { useTranslation } from 'react-i18next';
 import { chooseCurrency, fetchFeatured } from '../../redux/MarketReducer';
-import { disconnect } from '../../redux/WalletReducer';
+import { disconnect, runSigningTest } from '../../redux/WalletReducer';
 import { showError, showSuccess } from '../../utils/errors';
+import { shortAddress } from '../../utils/converter';
 import constants from '../../utils/constants';
+import { getEnvVars } from '../../Environment';
 
 export const useHomeScreen = () => {
   const dispatch = useDispatch();
@@ -51,6 +53,22 @@ export const useHomeScreen = () => {
 
   const onDisconnect = useCallback(() => dispatch(disconnect()), [dispatch]);
 
+  // Signing test (staging only, temporary)
+  const [signingTestRole, setSigningTestRole] = useState(null);
+  const onSigningTest = useCallback(
+    async role => {
+      setSigningTestRole(role);
+      const result = await dispatch(runSigningTest(role));
+      setSigningTestRole(null);
+      if (runSigningTest.fulfilled.match(result)) {
+        const { signature, sentBy } = result.payload;
+        const key = role === 'taker' && sentBy === 'server' ? 'takerOkServerSent' : `${role}Ok`;
+        showSuccess(t(`signingTest.${key}`), shortAddress(signature));
+      }
+    },
+    [dispatch, t],
+  );
+
   return {
     account,
     featured,
@@ -64,5 +82,8 @@ export const useHomeScreen = () => {
     onScanOffer: onComingSoon,
     onDemoSwap: onComingSoon,
     onDisconnect,
+    showSigningTest: getEnvVars().name === 'staging',
+    signingTestRole,
+    onSigningTest,
   };
 };

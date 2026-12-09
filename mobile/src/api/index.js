@@ -34,4 +34,9 @@ export default {
   poolOhlcv: (pool, params) => client.get(`/market/pools/${pool}/ohlcv`, { params }),
   poolTrades: pool => client.get(`/market/pools/${pool}/trades`),
   quote: params => client.get('/market/quote', { params }),
+
+  // signing test (staging only, temporary)
+  startSigningTest: (wallet, role) => client.post('/dev/signing-test', { wallet, role }),
+  // The server waits up to ~90 s for the transaction to land.
+  finishSigningTest: (id, body) => client.post(`/dev/signing-test/${id}/finish`, body, { timeout: 120000 }),
 };

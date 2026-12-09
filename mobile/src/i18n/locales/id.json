@@ -36,6 +36,17 @@
   "market": {
     "dataBy": "Data harga dari"
   },
+  "signingTest": {
+    "title": "Tes tanda tangan (khusus staging)",
+    "maker": "Maker: tanda tangan",
+    "taker": "Taker: tanda tangan & kirim",
+    "makerOk": "Tanda tangan maker berhasil",
+    "takerOk": "Tanda tangan & kirim taker berhasil",
+    "takerOkServerSent": "Tanda tangan taker berhasil (dompet tidak mengirim, jadi server yang mengirim)",
+    "noSolUser": "Dompetmu tidak punya SOL devnet untuk biaya. Salin alamatmu dari Beranda dan ambil SOL di faucet.solana.com.",
+    "noSolDemo": "Dompet demo tidak punya SOL devnet untuk biaya. Isi di faucet.solana.com (npm run demo-wallet menampilkan alamatnya).",
+    "notLanded": "Transaksi tidak pernah sampai ke devnet. Pastikan dompet memakai devnet."
+  },
   "scan": {
     "cameraNeeded": "Izinkan kamera untuk memindai kode QR.",
     "allowCamera": "Izinkan kamera",

@@ -8,6 +8,8 @@ import * as cg from './coingecko.js';
 import { assessToken, trustedPools } from './safety.js';
 import { priceBand } from './pricing.js';
 import { FEATURED_TOKENS, priceMintOf } from './tokens.js';
+import { isDevnet } from './solana.js';
+import { finishSigningTest, startSigningTest } from './signingTest.js';
 
 const port = Number(process.env.PORT ?? 8787);
 const MAX_MINTS_PER_CALL = 30;
@@ -131,5 +133,20 @@ app.get('/market/quote', async c => {
   const getUsd = prices[q.get]?.usd != null ? prices[q.get].usd * getAmount : null;
   return market(c, { giveUsd, getUsd, band: priceBand(giveUsd, getUsd), prices });
 });
+
+// --- signing test (devnet only, temporary) ----------------------------------
+
+if (isDevnet() && process.env.NODE_ENV !== 'production') {
+  app.post('/dev/signing-test', async c => c.json(await startSigningTest(await c.req.json())));
+  app.post('/dev/signing-test/:id/finish', async c => {
+    const id = c.req.param('id');
+    try {
+      return c.json(await finishSigningTest(id, await c.req.json()));
+    } catch (e) {
+      console.log(`[signing test ${id}] FAILED: ${e.message}`);
+      throw e;
+    }
+  });
+}
 
 serve({ fetch: app.fetch, port }, info => console.log(`TapSwap server on http://localhost:${info.port}`));

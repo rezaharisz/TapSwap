@@ -7,6 +7,9 @@ const KNOWN = [
   ['Not found on CoinGecko', 'api.notOnCoinGecko'],
   ['Market data is unavailable', 'api.marketUnavailable'],
   ['Invalid token address', 'api.invalidToken'],
+  ['Your wallet has no devnet SOL', 'signingTest.noSolUser'],
+  ['The demo wallet has no devnet SOL', 'signingTest.noSolDemo'],
+  ['The transaction never reached devnet', 'signingTest.notLanded'],
   ['timeout', 'api.timeout'],
   ['network', 'api.network'],
 ];

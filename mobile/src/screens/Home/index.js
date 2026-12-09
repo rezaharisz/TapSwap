@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Copy, LogOut, PlusCircle, ScanLine, Sparkles } from 'lucide-react-native';
+import { Copy, LogOut, PenLine, PlusCircle, ScanLine, Sparkles } from 'lucide-react-native';
 import { ScreenTemplate } from '../../components/templates';
 import { Button, Chip, Gap } from '../../components/atoms';
 import { CoinGeckoCredit, EmptyState, TokenRow } from '../../components/molecules';
@@ -28,6 +28,9 @@ const HomeScreen = () => {
     onScanOffer,
     onDemoSwap,
     onDisconnect,
+    showSigningTest,
+    signingTestRole,
+    onSigningTest,
   } = useHomeScreen();
 
   return (
@@ -54,6 +57,31 @@ const HomeScreen = () => {
       </View>
       <Gap height={Metrics.spacing.sm} />
       <Button title={t('home.demoSwap')} iconName={Sparkles} variant="bordered" size="small" onPress={onDemoSwap} />
+
+      {showSigningTest && (
+        <>
+          <Gap height={Metrics.spacing.md} />
+          <Text style={labelStyles.smallDarkLabel500}>{t('signingTest.title')}</Text>
+          <Gap height={Metrics.spacing.xs} />
+          <View style={styles.actions}>
+            {['maker', 'taker'].map((role, i) => (
+              <React.Fragment key={role}>
+                {i > 0 && <Gap width={Metrics.spacing.sm} />}
+                <Button
+                  title={t(`signingTest.${role}`)}
+                  iconName={PenLine}
+                  variant="bordered"
+                  size="small"
+                  onPress={() => onSigningTest(role)}
+                  isActive={!signingTestRole}
+                  showSpinner={signingTestRole === role}
+                  wrapperStyle={styles.action}
+                />
+              </React.Fragment>
+            ))}
+          </View>
+        </>
+      )}
 
       <Gap height={Metrics.spacing.lg} />
       <View style={styles.sectionHeader}>

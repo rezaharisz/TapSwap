@@ -36,6 +36,17 @@
   "market": {
     "dataBy": "Price data by"
   },
+  "signingTest": {
+    "title": "Signing test (staging only)",
+    "maker": "Maker: sign",
+    "taker": "Taker: sign & send",
+    "makerOk": "Maker signing works",
+    "takerOk": "Taker sign & send works",
+    "takerOkServerSent": "Taker signing works (the wallet did not send, so the server did)",
+    "noSolUser": "Your wallet has no devnet SOL for the fee. Copy your address from Home and get some at faucet.solana.com.",
+    "noSolDemo": "The demo wallet has no devnet SOL for the fee. Fund it at faucet.solana.com (npm run demo-wallet shows its address).",
+    "notLanded": "The transaction never reached devnet. Check that the wallet is set to devnet."
+  },
   "scan": {
     "cameraNeeded": "Allow the camera to scan QR codes.",
     "allowCamera": "Allow camera",

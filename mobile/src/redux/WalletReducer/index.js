@@ -4,8 +4,11 @@ import {
   disconnectWallet,
   isUserCancel,
   restoreWallet,
+  signAndSendTransactions,
+  signTransactions,
   walletAvailability,
 } from '../../utils/wallet';
+import api, { explorerTxUrl } from '../../api';
 import { showError } from '../../utils/errors';
 import { setAccount, setAvailability, setIsConnecting, setIsHydrated, clearWallet } from './slice';
 
@@ -49,6 +52,25 @@ export const disconnect = createAsyncThunk('wallet/disconnect', async (_, { disp
     await disconnectWallet();
   } finally {
     dispatch(clearWallet());
+  }
+});
+
+/** Signing test (staging only, temporary). sentBy 'server' means the wallet signed but did not send. */
+export const runSigningTest = createAsyncThunk('wallet/signingTest', async (role, { getState, rejectWithValue }) => {
+  const { address } = getState().wallet.account;
+  try {
+    const { id, transaction } = await api.startSigningTest(address, role);
+    const body =
+      role === 'maker'
+        ? { transaction: (await signTransactions([transaction]))[0] }
+        : { signature: (await signAndSendTransactions([transaction]))[0] };
+    const { signature, sentBy } = await api.finishSigningTest(id, body);
+    console.log(`Signing test ${role} OK (sent by ${sentBy}): ${explorerTxUrl(signature)}`);
+    return { signature, sentBy };
+  } catch (e) {
+    console.warn(`Signing test ${role} failed`, e);
+    if (!isUserCancel(e)) showError(e);
+    return rejectWithValue(e.message);
   }
 });
 
