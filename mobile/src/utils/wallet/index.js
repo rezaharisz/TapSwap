@@ -15,7 +15,10 @@ import { getEnvVars } from '../../Environment';
 
 let configured = null;
 const seeker = async () => {
-  configured ??= SeekerConnect.configure({ identity: constants.dappIdentity, chain: getEnvVars().chain }).catch(e => {
+  configured ??= SeekerConnect.configure({
+    identity: constants.dappIdentity,
+    chain: getEnvVars().chain,
+  }).catch(e => {
     configured = null;
     throw e;
   });
@@ -26,7 +29,10 @@ const seeker = async () => {
 // While the wallet app is open, Android would freeze this app after about 10 seconds and the wallet's
 // answer would wait until the user switches back. Every call that opens the wallet goes through this.
 const withWalletOpen = task =>
-  keepAliveWhile(task, { title: i18n.t('wallet.waitingTitle'), channelName: i18n.t('wallet.waitingChannel') });
+  keepAliveWhile(task, {
+    title: i18n.t('wallet.waitingTitle'),
+    channelName: i18n.t('wallet.waitingChannel'),
+  });
 
 /** Plain account object for Redux. */
 const toAccount = authorization => {
@@ -60,11 +66,22 @@ export const connectWallet = async () => {
 /** Forgets the connection without opening the wallet. */
 export const disconnectWallet = async () => (await seeker()).disconnect();
 
+const withReconnect = async task => {
+  try {
+    return await task();
+  } catch (e) {
+    if (walletErrorCode(e) !== 'authorization-declined') throw e;
+    return task();
+  }
+};
+
 /** Maker: signs without sending. Returns the signed transactions as base64. */
 export const signTransactions = async base64Transactions => {
   const client = await seeker();
-  const signed = await withWalletOpen(() =>
-    client.signTransactions(base64Transactions.map(t => Buffer.from(t, 'base64'))),
+  const signed = await withReconnect(() =>
+    withWalletOpen(() =>
+      client.signTransactions(base64Transactions.map(t => Buffer.from(t, 'base64'))),
+    ),
   );
   return signed.map(bytes => Buffer.from(bytes).toString('base64'));
 };
@@ -72,15 +89,18 @@ export const signTransactions = async base64Transactions => {
 /** Taker (and demo mode): signs and sends. Returns the transaction signatures (base58). */
 export const signAndSendTransactions = async base64Transactions => {
   const client = await seeker();
-  const signatures = await withWalletOpen(() =>
-    client.signAndSendTransactions(base64Transactions.map(t => Buffer.from(t, 'base64'))),
+  const signatures = await withReconnect(() =>
+    withWalletOpen(() =>
+      client.signAndSendTransactions(base64Transactions.map(t => Buffer.from(t, 'base64'))),
+    ),
   );
   return signatures.map(bytes => bs58.encode(bytes));
 };
 
 /** True when the user closed or declined the wallet screen (not worth an error toast). */
 export const isUserCancel = error =>
-  error instanceof SeekerConnectError && ['cancelled', 'authorization-declined', 'request-declined'].includes(error.code);
+  error instanceof SeekerConnectError &&
+  ['cancelled', 'authorization-declined', 'request-declined'].includes(error.code);
 
 /** The SDK's error code (e.g. 'no-wallet-found'), or null for other errors. */
 export const walletErrorCode = error => (error instanceof SeekerConnectError ? error.code : null);
