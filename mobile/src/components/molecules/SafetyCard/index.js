@@ -44,7 +44,7 @@ const SafetyCard = ({ symbol, data, loading, failed }) => {
     <View style={styles.card}>
       <View style={styles.header}>
         <ShieldCheck size={Metrics.icon.sm} color={variable.color.primary} />
-        <Text style={[labelStyles.normalDarkLabel600, styles.title]} numberOfLines={1}>
+        <Text style={[labelStyles.normalDarkLabel600, styles.title]}>
           {t('safety.title', { symbol })}
         </Text>
         {safety ? <Pill tone={safety.level} label={t(`safety.${safety.level}`)} /> : null}

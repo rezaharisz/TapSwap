@@ -9,7 +9,8 @@
     "noResults": "No results",
     "close": "Close",
     "home": "Home",
-    "settings": "Settings"
+    "settings": "Settings",
+    "history": "Transactions"
   },
   "settings": {
     "wallet": "Wallet",
@@ -50,9 +51,15 @@
     "tokens": "Tokens",
     "yourTokens": "Your tokens",
     "noTokens": "No tokens yet",
-    "noTokensDesc": "Try a demo swap, or ask someone to send you tokens on devnet.",
+    "noTokensDesc": "Ask someone to send you tokens on devnet, or swap with someone nearby.",
     "pricesUnavailable": "Prices are unavailable",
-    "pullToRetry": "Pull down to try again."
+    "pullToRetry": "Pull down to try again.",
+    "totalValue": "Estimated balance",
+    "demoPrices": "Demo tokens are valued at the real tokens' prices.",
+    "offerInProgress": "Offer in progress",
+    "offerSummary": "{{give}} for {{get}}",
+    "offerNeedsSign": "Someone scanned it. Tap to sign.",
+    "showOffer": "Open"
   },
   "market": {
     "dataBy": "Price data by"
@@ -116,7 +123,7 @@
   },
   "review": {
     "title": "Review offer",
-    "from": "From {{address}}",
+    "fromLabel": "From",
     "sign": "Accept and sign",
     "joining": "Joining the offer…",
     "waitingMaker": "Waiting for the other person to sign…",
@@ -128,7 +135,8 @@
     "confirmYellow": "I accept a price {{pct}} worse than CoinGecko's.",
     "confirmRed": "This price is {{pct}} worse than CoinGecko's. To go ahead, type the amount you pay ({{amount}}).",
     "typeAmount": "Amount you pay",
-    "cancelled": "The other person cancelled this offer."
+    "cancelled": "The other person cancelled this offer.",
+    "back": "Back to home"
   },
   "band": {
     "green": "Fair price",
@@ -180,6 +188,21 @@
     "valueAtSwap": "Value at the time of the swap, from CoinGecko",
     "done": "Done"
   },
+  "history": {
+    "title": "Transactions",
+    "empty": "No swaps yet",
+    "emptyDesc": "Swaps you make or take show up here.",
+    "unavailable": "History is unavailable",
+    "with": "With {{address}}",
+    "detailTitle": "Transaction detail",
+    "date": "Date",
+    "role": "Your role",
+    "maker": "You made the offer",
+    "taker": "You scanned the offer",
+    "fee": "Network fee",
+    "feeValue": "{{sol}} SOL",
+    "noFee": "Paid by the other person"
+  },
   "offerError": {
     "used": "This offer has already been used.",
     "outdated": "This QR code is out of date. Ask for a new one.",
@@ -187,7 +210,8 @@
     "notFound": "Offer not found. It may have expired.",
     "own": "This is your own offer.",
     "expired": "The swap ran out of time. Build it again.",
-    "walletChanged": "The wallet changed the swap while signing. Try again."
+    "walletChanged": "The wallet changed the swap while signing. Try again.",
+    "offerExpired": "This offer has expired. Ask for a new QR."
   },
   "appMessage": {
     "errorTitle": "Something went wrong",
@@ -206,5 +230,8 @@
     "failed": "Could not load this page. Check your internet and try again.",
     "retry": "Try again",
     "refresh": "Refresh"
+  },
+  "seeker": {
+    "verified": "Seeker verified"
   }
 }

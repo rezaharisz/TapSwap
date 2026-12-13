@@ -6,4 +6,6 @@ export { MenuItem } from './MenuItem';
 export { OfferSides } from './OfferSides';
 export { PriceBandCard } from './PriceBandCard';
 export { SafetyCard } from './SafetyCard';
+export { SeekerBadge } from './SeekerBadge';
+export { SwapRow } from './SwapRow';
 export { TokenRow } from './TokenRow';

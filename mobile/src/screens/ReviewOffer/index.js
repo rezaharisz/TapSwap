@@ -1,15 +1,15 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { PenLine, RotateCcw, Square, SquareCheck } from 'lucide-react-native';
+import { ArrowLeft, CircleX, PenLine, RotateCcw, Square, SquareCheck } from 'lucide-react-native';
 import { ScreenTemplate } from '../../components/templates';
 import { Button, Gap, TextField } from '../../components/atoms';
-import { CoinGeckoCredit, InfoRow, OfferSides, PriceBandCard, SafetyCard } from '../../components/molecules';
+import { CoinGeckoCredit, InfoRow, OfferSides, PriceBandCard, SafetyCard, SeekerBadge } from '../../components/molecules';
 import { useReviewOfferScreen } from '../../hooks/offer/useReviewOfferScreen';
 import labelStyles from '../../styles/label-styles';
 import variable from '../../styles/variable';
 import { Metrics } from '../../styles/metrics';
-import { formatSol, formatUsd, shortAddress, tokenLabel } from '../../utils/converter';
+import { formatSol, formatUsd, tokenLabel } from '../../utils/converter';
 import styles from './styles';
 
 const PROGRESS = ['joining', 'waitingMaker', 'signing', 'sending', 'makerMustRefresh'];
@@ -23,6 +23,17 @@ const ReviewOfferScreen = () => {
   let footer;
   if (step === 'review') {
     footer = <Button title={t('review.sign')} iconName={PenLine} onPress={s.onAccept} isActive={s.canAccept} />;
+  } else if (step === 'closed') {
+    footer = (
+      <>
+        <View style={styles.progress}>
+          <CircleX size={Metrics.icon.md} color={variable.color.red} />
+          <Text style={[labelStyles.normalDarkLabel500, styles.flex]}>{s.closedReason}</Text>
+        </View>
+        <Gap height={Metrics.spacing.sm} />
+        <Button title={t('review.back')} iconName={ArrowLeft} variant="bordered" onPress={s.onBack} />
+      </>
+    );
   } else if (step === 'retry') {
     footer = <Button title={t('review.retry')} iconName={RotateCcw} onPress={s.onRetry} />;
   } else {
@@ -36,7 +47,9 @@ const ReviewOfferScreen = () => {
 
   return (
     <ScreenTemplate title={t('review.title')} onBack={s.onBack} footer={footer}>
-      <Text style={labelStyles.smallGray15Label400}>{t('review.from', { address: shortAddress(shown.maker) })}</Text>
+      <InfoRow label={t('review.fromLabel')} value={shown.maker} mono last>
+        <SeekerBadge verified={shown.seeker?.maker} />
+      </InfoRow>
       <Gap height={Metrics.spacing.sm} />
       <OfferSides
         rows={[

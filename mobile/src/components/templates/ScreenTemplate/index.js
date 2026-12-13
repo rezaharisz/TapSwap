@@ -23,7 +23,7 @@ const ScreenTemplate = ({
   const insets = useSafeAreaInsets();
   const bottomInset = inTabs ? 0 : insets.bottom;
   const contentStyle = StyleSheet.flatten([styles.content, footer && styles.contentWithFooter]);
-  const bottomPad = { paddingBottom: contentStyle.paddingBottom + (footer ? 0 : bottomInset) };
+  const bottomPad = { paddingBottom: contentStyle.paddingBottom };
 
   const Body = scroll ? KeyboardAwareScrollView : View;
   const scrollProps = scroll
@@ -67,8 +67,9 @@ const ScreenTemplate = ({
         {children}
       </Body>
       {footer ? (
-        <View style={[styles.footer, { paddingBottom: Metrics.paddingVertical.outer + bottomInset }]}>{footer}</View>
+        <View style={[styles.footer, { paddingBottom: Metrics.paddingVertical.outer }]}>{footer}</View>
       ) : null}
+      {bottomInset ? <View style={[styles.navBar, { height: bottomInset }]} /> : null}
     </SafeAreaView>
   );
 };

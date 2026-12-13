@@ -5,7 +5,7 @@ import QRCode from 'react-native-qrcode-svg';
 import { PenLine, QrCode, RefreshCw, UserCheck, X } from 'lucide-react-native';
 import { ScreenTemplate } from '../../components/templates';
 import { Button, Gap } from '../../components/atoms';
-import { OfferSides } from '../../components/molecules';
+import { OfferSides, SeekerBadge } from '../../components/molecules';
 import { DialogModal } from '../../components/organisms';
 import { useShowOfferScreen } from '../../hooks/offer/useShowOfferScreen';
 import labelStyles from '../../styles/label-styles';
@@ -49,6 +49,7 @@ const ShowOfferScreen = () => {
         <UserCheck size={Metrics.icon.xxl} color={variable.color.primary} />
         <Gap height={Metrics.spacing.sm} />
         <Text style={[labelStyles.mediumDarkLabel700, styles.textCenter]}>{t('show.takerJoined', { address: taker })}</Text>
+        <SeekerBadge verified={offer.seeker?.taker} center />
         <Gap height={Metrics.spacing.xs} />
         <Text style={[labelStyles.smallGray15Label400, styles.textCenter]}>{t('show.signHint')}</Text>
         {signWithin != null ? (

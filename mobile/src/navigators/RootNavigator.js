@@ -32,7 +32,7 @@ const RootNavigator = () => {
           <Stack.Screen name={Routes.MakeOfferScreen} component={MakeOfferScreen} />
           <Stack.Screen name={Routes.ShowOfferScreen} component={ShowOfferScreen} />
           <Stack.Screen name={Routes.ReviewOfferScreen} component={ReviewOfferScreen} />
-          <Stack.Screen name={Routes.ReceiptScreen} component={ReceiptScreen} options={{ gestureEnabled: false }} />
+          <Stack.Screen name={Routes.ReceiptScreen} component={ReceiptScreen} options={({ route }) => ({ gestureEnabled: Boolean(route.params?.history) })} />
           <Stack.Screen name={Routes.WebViewScreen} component={WebViewScreen} />
         </>
       )}

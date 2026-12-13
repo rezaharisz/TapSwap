@@ -9,7 +9,8 @@
     "noResults": "Tidak ada hasil",
     "close": "Tutup",
     "home": "Beranda",
-    "settings": "Pengaturan"
+    "settings": "Pengaturan",
+    "history": "Transaksi"
   },
   "settings": {
     "wallet": "Dompet",
@@ -50,9 +51,15 @@
     "tokens": "Token",
     "yourTokens": "Tokenmu",
     "noTokens": "Belum ada token",
-    "noTokensDesc": "Coba tukar demo, atau minta seseorang mengirimimu token di devnet.",
+    "noTokensDesc": "Minta seseorang mengirimi kamu token di devnet, atau tukar dengan orang di dekatmu.",
     "pricesUnavailable": "Harga tidak tersedia",
-    "pullToRetry": "Tarik ke bawah untuk mencoba lagi."
+    "pullToRetry": "Tarik ke bawah untuk mencoba lagi.",
+    "totalValue": "Perkiraan saldo",
+    "demoPrices": "Token demo dinilai dengan harga token aslinya.",
+    "offerInProgress": "Tawaran berjalan",
+    "offerSummary": "{{give}} untuk {{get}}",
+    "offerNeedsSign": "Seseorang memindainya. Ketuk untuk menandatangani.",
+    "showOffer": "Buka"
   },
   "market": {
     "dataBy": "Data harga dari"
@@ -116,7 +123,7 @@
   },
   "review": {
     "title": "Periksa tawaran",
-    "from": "Dari {{address}}",
+    "fromLabel": "Dari",
     "sign": "Terima dan tanda tangani",
     "joining": "Bergabung ke tawaran…",
     "waitingMaker": "Menunggu pihak lain menandatangani…",
@@ -128,7 +135,8 @@
     "confirmYellow": "Saya menerima harga {{pct}} lebih buruk dari harga CoinGecko.",
     "confirmRed": "Harga ini {{pct}} lebih buruk dari harga CoinGecko. Untuk lanjut, ketik jumlah yang kamu bayar ({{amount}}).",
     "typeAmount": "Jumlah yang kamu bayar",
-    "cancelled": "Pihak lain membatalkan tawaran ini."
+    "cancelled": "Pihak lain membatalkan tawaran ini.",
+    "back": "Kembali ke beranda"
   },
   "band": {
     "green": "Harga wajar",
@@ -180,6 +188,21 @@
     "valueAtSwap": "Nilai saat penukaran, dari CoinGecko",
     "done": "Selesai"
   },
+  "history": {
+    "title": "Transaksi",
+    "empty": "Belum ada penukaran",
+    "emptyDesc": "Penukaran yang kamu buat atau ambil muncul di sini.",
+    "unavailable": "Riwayat tidak tersedia",
+    "with": "Dengan {{address}}",
+    "detailTitle": "Detail transaksi",
+    "date": "Tanggal",
+    "role": "Peranmu",
+    "maker": "Kamu membuat tawaran",
+    "taker": "Kamu memindai tawaran",
+    "fee": "Biaya jaringan",
+    "feeValue": "{{sol}} SOL",
+    "noFee": "Dibayar oleh pihak lain"
+  },
   "offerError": {
     "used": "Tawaran ini sudah dipakai.",
     "outdated": "Kode QR ini sudah tidak berlaku. Minta yang baru.",
@@ -187,7 +210,8 @@
     "notFound": "Tawaran tidak ditemukan. Mungkin sudah kedaluwarsa.",
     "own": "Ini tawaranmu sendiri.",
     "expired": "Waktu penukaran habis. Buat ulang.",
-    "walletChanged": "Dompet mengubah penukaran saat menandatangani. Coba lagi."
+    "walletChanged": "Dompet mengubah penukaran saat menandatangani. Coba lagi.",
+    "offerExpired": "Tawaran ini sudah kedaluwarsa. Minta QR baru."
   },
   "appMessage": {
     "errorTitle": "Terjadi kesalahan",
@@ -206,5 +230,8 @@
     "failed": "Halaman tidak bisa dimuat. Periksa internet lalu coba lagi.",
     "retry": "Coba lagi",
     "refresh": "Muat ulang"
+  },
+  "seeker": {
+    "verified": "Seeker terverifikasi"
   }
 }

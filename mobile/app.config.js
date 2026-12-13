@@ -68,6 +68,7 @@ module.exports = {
       ],
       ['./plugins/withCmakeVersion', { version: '3.31.6' }],
       './plugins/withWindowBackground',
+      ['expo-navigation-bar', { enforceContrast: false, style: 'light' }],
     ],
     extra: {
       appEnv: APP_ENV,

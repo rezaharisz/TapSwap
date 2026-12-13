@@ -2,6 +2,7 @@ import 'react-native-gesture-handler';
 import React, { useEffect, useState } from 'react';
 import { LogBox, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { NavigationBar } from 'expo-navigation-bar';
 import * as Font from 'expo-font';
 import * as NativeSplash from 'expo-splash-screen';
 import { NavigationContainer } from '@react-navigation/native';
@@ -61,6 +62,7 @@ const AppContent = () => {
   return (
     <NavigationContainer>
       <StatusBar style="dark" />
+      <NavigationBar style="light" />
       <RootNavigator />
       <LoadingScreen visible={isLoading} />
       <Toast />

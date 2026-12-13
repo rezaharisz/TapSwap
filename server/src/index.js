@@ -7,6 +7,7 @@ import * as cg from './coingecko.js';
 import { assessToken, trustedPools } from './safety.js';
 import { poolBuyCostUsd, poolSellProceedsUsd, priceBand } from './pricing.js';
 import { walletBalances } from './swap.js';
+import { walletHistory } from './history.js';
 import { pricesFor } from './prices.js';
 import { FEATURED_TOKENS, priceMintOf } from './tokens.js';
 import { isDevnet } from './solana.js';
@@ -132,6 +133,12 @@ app.get('/wallet/:address/balances', async c => {
   const address = c.req.param('address');
   need(BASE58_ADDRESS.test(address), 'Invalid wallet address');
   return c.json({ address, tokens: await walletBalances(address) });
+});
+
+app.get('/wallet/:address/history', async c => {
+  const address = c.req.param('address');
+  need(BASE58_ADDRESS.test(address), 'Invalid wallet address');
+  return c.json({ address, swaps: await walletHistory(address) });
 });
 
 const offerKey = c => c.req.header('x-offer-key') ?? null;

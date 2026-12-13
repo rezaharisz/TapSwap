@@ -7,6 +7,8 @@ const KNOWN = [
   ['Market data is unavailable', 'api.marketUnavailable'],
   ['Invalid token address', 'api.invalidToken'],
   ['This offer has already been used', 'offerError.used'],
+  ['This offer was cancelled', 'review.cancelled'],
+  ['This offer has expired', 'offerError.offerExpired'],
   ['This QR code is out of date', 'offerError.outdated'],
   ['already taking this offer', 'offerError.taken'],
   ['Offer not found', 'offerError.notFound'],

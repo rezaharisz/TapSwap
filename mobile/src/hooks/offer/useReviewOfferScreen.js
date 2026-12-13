@@ -6,12 +6,14 @@ import api from '../../api';
 import { Routes } from '../../navigators/config/routes';
 import { isUserCancel, signAndSendTransactions } from '../../utils/wallet';
 import { checkSwap } from '../../utils/swapCheck';
-import { showError } from '../../utils/errors';
+import { errorMessage, showError } from '../../utils/errors';
 import constants from '../../utils/constants';
 
 const POLL_MS = 1500;
+const WATCH_MS = 2000;
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const sameSide = (a, b) => a.mint === b.mint && Number(a.amount) === Number(b.amount);
+const closedError = message => Object.assign(new Error(message), { closed: true });
 
 export const useReviewOfferScreen = () => {
   const navigation = useNavigation();
@@ -28,6 +30,7 @@ export const useReviewOfferScreen = () => {
   const [confirmed, setConfirmed] = useState(false);
   const [typedAmount, setTypedAmount] = useState('');
   const [offer, setOffer] = useState(null);
+  const [closedReason, setClosedReason] = useState(null);
   const keyRef = useRef(null);
   const alive = useRef(true);
   useEffect(() => () => (alive.current = false), []);
@@ -44,6 +47,20 @@ export const useReviewOfferScreen = () => {
       .catch(() => setTokenFailed(true));
   }, [shown]);
 
+  useEffect(() => {
+    if (step !== 'review') return undefined;
+    const watch = setInterval(async () => {
+      try {
+        await api.offer(shown.id, { nonce: params.nonce });
+      } catch (e) {
+        if (!alive.current || (e.status !== 404 && e.status !== 410)) return;
+        setClosedReason(errorMessage(e));
+        setStep('closed');
+      }
+    }, WATCH_MS);
+    return () => clearInterval(watch);
+  }, [params.nonce, shown.id, step]);
+
   const band = quote?.band;
   const against = band?.favours === 'maker';
   const level = quoteLoading ? null : (band?.level ?? constants.level.unknown);
@@ -53,7 +70,7 @@ export const useReviewOfferScreen = () => {
   const waitForMaker = useCallback(async current => {
     let latest = current;
     while (alive.current && latest.status !== 'awaiting_taker') {
-      if (latest.status === 'cancelled' || latest.status === 'expired') throw new Error(t('review.cancelled'));
+      if (latest.status === 'cancelled' || latest.status === 'expired') throw closedError(t(latest.status === 'cancelled' ? 'review.cancelled' : 'offerError.offerExpired'));
       if (latest.status === 'needs_refresh') {
         setStep('makerMustRefresh');
       } else {
@@ -87,6 +104,11 @@ export const useReviewOfferScreen = () => {
         if (alive.current) navigation.replace(Routes.ReceiptScreen, { offer: done, role: 'taker' });
       } catch (e) {
         if (!alive.current) return;
+        if (e.closed) {
+          setClosedReason(e.message);
+          setStep('closed');
+          return;
+        }
         if (!isUserCancel(e)) showError(e);
         setStep('retry');
       }
@@ -100,6 +122,11 @@ export const useReviewOfferScreen = () => {
     try {
       joined = await api.acceptOffer(shown.id, { nonce: params.nonce, taker: me });
     } catch (e) {
+      if (e.status === 404 || e.status === 410) {
+        setClosedReason(errorMessage(e));
+        setStep('closed');
+        return;
+      }
       showError(e);
       setStep('review');
       return;
@@ -132,6 +159,7 @@ export const useReviewOfferScreen = () => {
     tokenFailed,
     step,
     offer,
+    closedReason,
     confirmMode,
     confirmed,
     onToggleConfirmed: () => setConfirmed(v => !v),

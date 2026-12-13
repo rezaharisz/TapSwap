@@ -5,51 +5,85 @@ import { useTranslation } from 'react-i18next';
 import { CircleCheck, ExternalLink } from 'lucide-react-native';
 import { ScreenTemplate } from '../../components/templates';
 import { Button, Gap } from '../../components/atoms';
-import { CoinGeckoCredit, InfoRow, OfferSides } from '../../components/molecules';
+import { CoinGeckoCredit, InfoRow, OfferSides, SeekerBadge } from '../../components/molecules';
 import { explorerTxUrl } from '../../api';
 import { Routes } from '../../navigators/config/routes';
 import labelStyles from '../../styles/label-styles';
 import variable from '../../styles/variable';
 import { Metrics } from '../../styles/metrics';
-import { formatUsd, shortAddress, tokenLabel } from '../../utils/converter';
+import { formatDateTime, formatSol, formatUsd, tokenLabel } from '../../utils/converter';
 import styles from './styles';
 
-const ReceiptScreen = () => {
-  const { t } = useTranslation();
-  const navigation = useNavigation();
-  const { offer, role } = useRoute().params;
+const fromOffer = (offer, role) => {
   const maker = role === 'maker';
-  const gave = maker ? offer.give : offer.get;
-  const got = maker ? offer.get : offer.give;
-  const gaveUsd = maker ? offer.receipt?.giveUsd : offer.receipt?.getUsd;
-  const gotUsd = maker ? offer.receipt?.getUsd : offer.receipt?.giveUsd;
-  const other = maker ? shortAddress(offer.taker) : shortAddress(offer.maker);
+  return {
+    gave: maker ? offer.give : offer.get,
+    got: maker ? offer.get : offer.give,
+    gaveUsd: maker ? offer.receipt?.giveUsd : offer.receipt?.getUsd,
+    gotUsd: maker ? offer.receipt?.getUsd : offer.receipt?.giveUsd,
+    other: maker ? offer.taker : offer.maker,
+    otherSeeker: offer.seeker?.[maker ? 'taker' : 'maker'],
+    signature: offer.signature,
+    hasValues: Boolean(offer.receipt),
+  };
+};
+
+const fromHistory = swap => ({
+  gave: swap.gave,
+  got: swap.got,
+  gaveUsd: swap.gave.usd,
+  gotUsd: swap.got.usd,
+  other: swap.other,
+  otherSeeker: swap.counterpartySeeker,
+  signature: swap.signature,
+  hasValues: swap.gave.usd != null || swap.got.usd != null,
+});
+
+const ReceiptScreen = () => {
+  const { t, i18n } = useTranslation();
+  const navigation = useNavigation();
+  const { offer, role, history } = useRoute().params;
+  const r = history ? fromHistory(history) : fromOffer(offer, role);
   const worth = usd => (usd != null ? t('offer.worth', { value: formatUsd(usd) }) : null);
+  const openExplorer = () => navigation.navigate(Routes.WebViewScreen, { url: explorerTxUrl(r.signature), title: t('web.solana') });
 
   return (
-    <ScreenTemplate title={t('receipt.title')} footer={<Button title={t('receipt.done')} onPress={() => navigation.popToTop()} />}>
-      <View style={styles.center}>
-        <CircleCheck size={Metrics.icon.xxl} color={variable.color.green} />
-      </View>
-      <Gap height={Metrics.spacing.md} />
+    <ScreenTemplate
+      title={history ? t('history.detailTitle') : t('receipt.title')}
+      onBack={history ? () => navigation.goBack() : undefined}
+      footer={history ? null : <Button title={t('receipt.done')} onPress={() => navigation.popToTop()} />}>
+      {history ? null : (
+        <>
+          <View style={styles.center}>
+            <CircleCheck size={Metrics.icon.xxl} color={variable.color.green} />
+          </View>
+          <Gap height={Metrics.spacing.md} />
+        </>
+      )}
       <OfferSides
         rows={[
-          { label: t('receipt.gave'), amount: gave.amount, symbol: tokenLabel(gave), value: worth(gaveUsd) },
-          { label: t('receipt.got'), amount: got.amount, symbol: tokenLabel(got), value: worth(gotUsd) },
+          { label: t('receipt.gave'), amount: r.gave.amount, symbol: tokenLabel(r.gave), value: worth(r.gaveUsd) },
+          { label: t('receipt.got'), amount: r.got.amount, symbol: tokenLabel(r.got), value: worth(r.gotUsd) },
         ]}
       />
-      {offer.receipt ? <Text style={[labelStyles.tinyGray15Label400, styles.note]}>{t('receipt.valueAtSwap')}</Text> : null}
+      {r.hasValues ? <Text style={[labelStyles.tinyGray15Label400, styles.note]}>{t('receipt.valueAtSwap')}</Text> : null}
       <Gap height={Metrics.spacing.md} />
-      <InfoRow label={t('receipt.with')} value={other} />
-      <InfoRow label={t('receipt.transaction')} value={shortAddress(offer.signature)} mono last />
+      {history ? (
+        <>
+          <InfoRow label={t('history.date')} value={formatDateTime(history.time, i18n.language)} />
+          <InfoRow label={t('history.role')} value={t(`history.${history.role}`)} />
+          <InfoRow
+            label={t('history.fee')}
+            value={history.feeLamports ? t('history.feeValue', { sol: formatSol(history.feeLamports) }) : t('history.noFee')}
+          />
+        </>
+      ) : null}
+      <InfoRow label={t('receipt.with')} value={r.other} mono>
+        <SeekerBadge verified={r.otherSeeker} />
+      </InfoRow>
+      <InfoRow label={t('receipt.transaction')} value={r.signature} mono last />
       <Gap height={Metrics.spacing.sm} />
-      <Button
-        title={t('receipt.viewExplorer')}
-        iconName={ExternalLink}
-        variant="bordered"
-        size="small"
-        onPress={() => navigation.navigate(Routes.WebViewScreen, { url: explorerTxUrl(offer.signature), title: t('web.solana') })}
-      />
+      <Button title={t('receipt.viewExplorer')} iconName={ExternalLink} variant="bordered" size="small" onPress={openExplorer} />
       <Gap height={Metrics.spacing.md} />
       <CoinGeckoCredit />
     </ScreenTemplate>

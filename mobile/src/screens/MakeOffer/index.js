@@ -75,7 +75,7 @@ const MakeOfferScreen = () => {
         textQuery={s.query}
         onQueryTextChange={s.setQuery}
         listItem={s.pickerItems}
-        itemKey={s.picker === 'give' ? ['label', 'sub'] : ['label']}
+        itemKey={['label']}
         onSelectItem={s.onSelect}
         selectedKey={s.picker === 'give' ? s.give && tokenLabel(s.give) : s.get && tokenLabel(s.get)}
         loading={s.picker === 'give' && s.balancesLoading}

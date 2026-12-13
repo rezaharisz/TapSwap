@@ -10,6 +10,9 @@ export default StyleSheet.create({
   body: {
     flex: 1,
   },
+  navBar: {
+    backgroundColor: variable.color.dark,
+  },
   content: {
     flexGrow: 1,
     padding: Metrics.padding.outer,

@@ -36,6 +36,9 @@ export const formatCountdown = ms => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
+export const formatDateTime = (ms, language) =>
+  new Date(ms).toLocaleString(language === 'id' ? 'id-ID' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' });
+
 export const formatSol = lamports => (Number(lamports) / 1e9).toLocaleString('en-US', { maximumSignificantDigits: 3 });
 
 export const toAmountString = (value, decimals) => {

@@ -33,6 +33,7 @@ export default {
   poolTrades: pool => client.get(`/market/pools/${pool}/trades`),
   quote: params => client.get('/market/quote', { params }),
   walletBalances: address => client.get(`/wallet/${address}/balances`),
+  walletHistory: address => client.get(`/wallet/${address}/history`),
 
   createOffer: body => client.post('/offers', body),
   offer: (id, { key, nonce } = {}) =>

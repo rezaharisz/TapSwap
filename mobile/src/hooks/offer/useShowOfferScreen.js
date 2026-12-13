@@ -6,6 +6,7 @@ import { Routes } from '../../navigators/config/routes';
 import { isUserCancel, signTransactions } from '../../utils/wallet';
 import { checkSwap } from '../../utils/swapCheck';
 import { showError, showSuccess } from '../../utils/errors';
+import { RESUMABLE, clearActiveOffer } from '../../utils/activeOffer';
 
 const POLL_MS = 2000;
 const ACTIVE = ['open', 'awaiting_maker', 'awaiting_taker', 'needs_refresh'];
@@ -39,6 +40,10 @@ export const useShowOfferScreen = () => {
       clearInterval(clock);
     };
   }, [offer.id, key]);
+
+  useEffect(() => {
+    if (!RESUMABLE.includes(offer.status)) clearActiveOffer(offer.id);
+  }, [offer.id, offer.status]);
 
   useEffect(() => {
     if (offer.status === 'filled' && !leaving.current) {
@@ -87,6 +92,7 @@ export const useShowOfferScreen = () => {
     () =>
       run('cancel', async () => {
         await api.cancelOffer(offer.id, key).catch(() => {});
+        await clearActiveOffer(offer.id);
         leaving.current = true;
         setAskCancel(false);
         showSuccess(t('show.cancelled'));

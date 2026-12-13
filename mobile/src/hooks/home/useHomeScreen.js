@@ -9,6 +9,8 @@ import { Routes } from '../../navigators/config/routes';
 import { errorMessage, showError, showSuccess } from '../../utils/errors';
 import { decodeOfferQr } from '../../utils/converter';
 import constants from '../../utils/constants';
+import { getEnvVars } from '../../Environment';
+import { RESUMABLE, clearActiveOffer, getActiveOffer } from '../../utils/activeOffer';
 
 export const useHomeScreen = () => {
   const dispatch = useDispatch();
@@ -43,12 +45,43 @@ export const useHomeScreen = () => {
     }, [load]),
   );
 
+  const [pending, setPending] = useState(null);
+  const checkPending = useCallback(async () => {
+    const saved = await getActiveOffer();
+    if (!saved || saved.maker !== account.address) {
+      setPending(null);
+      return;
+    }
+    try {
+      const offer = await api.offer(saved.id, { key: saved.key });
+      if (RESUMABLE.includes(offer.status)) {
+        setPending({ offer, key: saved.key });
+        return;
+      }
+    } catch (e) {
+      if (e.status !== 404) return;
+    }
+    setPending(null);
+    clearActiveOffer(saved.id);
+  }, [account.address]);
+
+  useFocusEffect(
+    useCallback(() => {
+      checkPending();
+    }, [checkPending]),
+  );
+
+  const onResumeOffer = useCallback(() => {
+    if (pending) navigation.navigate(Routes.ShowOfferScreen, pending);
+  }, [navigation, pending]);
+
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
+    checkPending();
     const result = await load();
     setRefreshing(false);
     if (result !== true) showError(result);
-  }, [load]);
+  }, [checkPending, load]);
 
   const tokens = useMemo(() => {
     if (!balances) return null;
@@ -97,6 +130,7 @@ export const useHomeScreen = () => {
   );
 
   return {
+    demoPrices: getEnvVars().cluster === 'devnet',
     account,
     tokens,
     total,
@@ -107,6 +141,8 @@ export const useHomeScreen = () => {
     onCopyAddress,
     onToggleCurrency,
     onMakeOffer,
+    pending: pending?.offer ?? null,
+    onResumeOffer,
     onScanOffer: () => setScanning(true),
     scanning,
     onCloseScanner: () => setScanning(false),

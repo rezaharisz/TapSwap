@@ -4,6 +4,7 @@ export const Routes = Object.freeze({
   MainTabs: 'MainTabs',
 
   HomeScreen: 'HomeScreen',
+  HistoryScreen: 'HistoryScreen',
   SettingsScreen: 'SettingsScreen',
 
   MakeOfferScreen: 'MakeOfferScreen',

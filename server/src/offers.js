@@ -5,6 +5,7 @@ import { getConnection, getDemoWallet } from './solana.js';
 import { MAX_PRIORITY_FEE_LAMPORTS, onlyComputeBudgetChanged, priorityFeeLamports, toBase64 } from './txRules.js';
 import { buildSwap, describeSide, fail, toBaseUnits, toPublicKey, toUiAmount, tokenInfo } from './swap.js';
 import { pricesFor } from './prices.js';
+import { isSeeker } from './seeker.js';
 import { FEATURED_TOKENS } from './tokens.js';
 
 const OPEN_TTL_MS = 30 * 60 * 1000;
@@ -75,6 +76,7 @@ export const view = (o, role = null) => ({
   txExpiresAt: o.tx && ['awaiting_maker', 'awaiting_taker'].includes(o.status) ? o.tx.builtAt + TX_TTL_MS : null,
   fee: o.tx ? { feeLamports: o.tx.feeLamports, rentLamports: o.tx.rentLamports } : null,
   receipt: o.tx?.receipt ?? null,
+  seeker: { maker: o.makerSeeker ?? null, taker: o.takerSeeker ?? null },
   signature: o.signature ?? null,
   error: o.error ?? null,
   role,
@@ -112,6 +114,7 @@ export const createOffer = async ({ maker, give, get } = {}, { demo = false } = 
     expiresAt: now() + OPEN_TTL_MS,
   };
   offers.set(id, o);
+  isSeeker(o.maker.toBase58()).then(v => (o.makerSeeker = v));
   console.log(`[offer ${id}] open: ${describeSide(g.token, g.raw)} for ${describeSide(w.token, w.raw)} by ${o.maker.toBase58()}`);
   return { ...view(o, 'maker'), key: o.makerKey };
 };
@@ -150,7 +153,7 @@ export const refreshOffer = async (id, key, { reopen = false } = {}) => {
   requireStatus(o, 'open', 'awaiting_maker', 'awaiting_taker', 'needs_refresh');
   if (reopen || !o.taker) {
     if (role !== 'maker') throw fail('Only the maker can reopen this offer', 403);
-    setStatus(o, 'open', { taker: null, takerKey: null, tx: null, nonce: shortId(6).slice(0, 6), expiresAt: now() + OPEN_TTL_MS });
+    setStatus(o, 'open', { taker: null, takerKey: null, tx: null, takerSeeker: null, nonce: shortId(6).slice(0, 6), expiresAt: now() + OPEN_TTL_MS });
     return view(o, role);
   }
   await build(o);
@@ -175,6 +178,8 @@ export const readOffer = (id, { key, nonce } = {}) => {
   const o = getOffer(id);
   const role = roleOf(o, key);
   if (role) return view(o, role);
+  if (o.status === 'cancelled') throw fail('This offer was cancelled', 410);
+  if (o.status === 'expired') throw fail('This offer has expired', 410);
   if (!nonce || nonce !== o.nonce) throw fail('This QR code is out of date. Ask for a new one.', 410);
   if (o.status !== 'open') {
     throw fail(o.taker ? 'Someone else is already taking this offer.' : 'This offer has already been used.', 410);
@@ -188,11 +193,14 @@ export const acceptOffer = async (id, { nonce, taker } = {}) => {
   requireStatus(o, 'open');
   const takerKey = toPublicKey(taker, 'taker');
   if (takerKey.equals(o.maker)) throw fail('You cannot take your own offer');
-  setStatus(o, 'awaiting_maker', { taker: takerKey, takerKey: randomUUID(), tx: null });
+  setStatus(o, 'awaiting_maker', { taker: takerKey, takerKey: randomUUID(), tx: null, takerSeeker: null });
+  isSeeker(takerKey.toBase58()).then(v => {
+    if (o.taker?.equals(takerKey)) o.takerSeeker = v;
+  });
   try {
     await build(o);
   } catch (e) {
-    setStatus(o, 'open', { taker: null, takerKey: null, tx: null });
+    setStatus(o, 'open', { taker: null, takerKey: null, tx: null, takerSeeker: null });
     throw e;
   }
   return { ...view(o, 'taker'), key: o.takerKey };

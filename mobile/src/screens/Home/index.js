@@ -1,10 +1,10 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Copy, PlusCircle, ScanLine, Wallet } from 'lucide-react-native';
+import { Copy, PlusCircle, QrCode, ScanLine, Wallet } from 'lucide-react-native';
 import { ScreenTemplate } from '../../components/templates';
-import { Button, Chip, Gap } from '../../components/atoms';
-import { CoinGeckoCredit, EmptyState, TokenRow } from '../../components/molecules';
+import { Button, Chip, Gap, Logo } from '../../components/atoms';
+import { CoinGeckoCredit, EmptyState, MenuItem, TokenRow } from '../../components/molecules';
 import { QrScannerModal } from '../../components/organisms/QrScannerModal';
 import { useHomeScreen } from '../../hooks/home/useHomeScreen';
 import labelStyles from '../../styles/label-styles';
@@ -20,14 +20,26 @@ const HomeScreen = () => {
 
   return (
     <ScreenTemplate refreshing={h.refreshing} onRefresh={h.onRefresh}>
+      <View style={styles.header}>
+        <View style={styles.brand} accessible accessibilityRole="header" accessibilityLabel={t('common.appName')}>
+          <Logo size={Metrics.icon.xl} />
+          <Text style={[labelStyles.largeDarkLabel800, styles.wordmark]}>
+            TapSwap <Text style={labelStyles.largePrimaryLabel800}>Coin</Text>
+          </Text>
+        </View>
+      </View>
+      <Gap height={Metrics.spacing.md} />
       <View style={styles.walletCard}>
-        <Text style={labelStyles.smallLightLabel400}>{h.account?.label ?? t('home.yourWallet')}</Text>
+        <Text style={labelStyles.smallLightLabel400}>{t('home.totalValue')}</Text>
+        <Text style={labelStyles.extraHugeLightLabel700}>{h.total != null ? formatMoney(h.total, h.currency) : '–'}</Text>
+        {h.demoPrices ? <Text style={[labelStyles.tinyLightLabel400, styles.demoNote]}>{t('home.demoPrices')}</Text> : null}
+        <View style={styles.cardDivider} />
         <Pressable style={styles.addressRow} onPress={h.onCopyAddress} accessibilityRole="button" accessibilityLabel={t('home.addressCopied')}>
-          <Text style={labelStyles.normalLightLabel600}>{shortAddress(h.account?.address)}</Text>
+          <Text style={labelStyles.smallLightLabel500} numberOfLines={1}>
+            {h.account?.label ?? t('home.yourWallet')} · {shortAddress(h.account?.address)}
+          </Text>
           <Copy size={Metrics.icon.sm} color={variable.color.light} style={styles.copyIcon} />
         </Pressable>
-        <Text style={labelStyles.extraHugeLightLabel700}>{h.total != null ? formatMoney(h.total, h.currency) : '–'}</Text>
-        <Text style={labelStyles.tinyLightLabel400}>{t('home.network')}</Text>
       </View>
 
       <Gap height={Metrics.spacing.md} />
@@ -36,6 +48,30 @@ const HomeScreen = () => {
         <Gap width={Metrics.spacing.sm} />
         <Button title={t('home.scanOffer')} iconName={ScanLine} iconSize={Metrics.icon.lg} iconPosition="top" variant="light" onPress={h.onScanOffer} wrapperStyle={styles.action} />
       </View>
+
+      {h.pending ? (
+        <>
+          <Gap height={Metrics.spacing.md} />
+          <View style={styles.pendingCard}>
+            <MenuItem
+              icon={QrCode}
+              tone="warning"
+              title={t('home.offerInProgress')}
+              subtitle={
+                h.pending.status === 'awaiting_maker'
+                  ? t('home.offerNeedsSign')
+                  : t('home.offerSummary', {
+                      give: `${formatAmount(h.pending.give.amount)} ${tokenLabel(h.pending.give)}`,
+                      get: `${formatAmount(h.pending.get.amount)} ${tokenLabel(h.pending.get)}`,
+                    })
+              }
+              value={t('home.showOffer')}
+              onPress={h.onResumeOffer}
+              last
+            />
+          </View>
+        </>
+      ) : null}
 
       <Gap height={Metrics.spacing.lg} />
       <View style={styles.sectionHeader}>

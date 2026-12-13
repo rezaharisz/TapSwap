@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigation } from '@react-navigation/native';
-import { useTranslation } from 'react-i18next';
 import api from '../../api';
 import { fetchFeatured } from '../../redux/MarketReducer';
 import { Routes } from '../../navigators/config/routes';
 import { showError } from '../../utils/errors';
-import { formatAmount, toAmountString, tokenLabel } from '../../utils/converter';
+import { toAmountString, tokenLabel } from '../../utils/converter';
 import { getEnvVars } from '../../Environment';
+import { saveActiveOffer } from '../../utils/activeOffer';
 
 const QUOTE_DELAY_MS = 500;
 const WSOL = 'So11111111111111111111111111111111111111112';
@@ -22,7 +22,6 @@ const positive = s => Number(s) > 0;
 export const useMakeOfferScreen = () => {
   const dispatch = useDispatch();
   const navigation = useNavigation();
-  const { t } = useTranslation();
   const account = useSelector(state => state.wallet.account);
   const featured = useSelector(state => state.market.featured);
 
@@ -32,6 +31,7 @@ export const useMakeOfferScreen = () => {
   const [giveAmount, setGiveAmount] = useState('');
   const [get, setGet] = useState(null);
   const [getAmount, setGetAmount] = useState('');
+  const [getEdited, setGetEdited] = useState(false);
   const [quote, setQuote] = useState(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -49,7 +49,7 @@ export const useMakeOfferScreen = () => {
   }, [account.address, dispatch, featured.length]);
 
   const giveOptions = useMemo(
-    () => balances.map(b => ({ ...b, label: tokenLabel(b), sub: formatAmount(b.amount) })),
+    () => balances.map(b => ({ ...b, label: tokenLabel(b) })),
     [balances],
   );
   const getOptions = useMemo(() => {
@@ -83,6 +83,7 @@ export const useMakeOfferScreen = () => {
       } else {
         setGet(item);
       }
+      setGetEdited(false);
     },
     [get, picker],
   );
@@ -101,18 +102,28 @@ export const useMakeOfferScreen = () => {
     return () => clearTimeout(timer);
   }, [give, get, giveAmount, getAmount]);
 
-  const onFairAmount = useCallback(async () => {
-    if (!give || !get || !positive(giveAmount)) return;
-    try {
-      const { prices } = await api.prices([give.mint, get.mint]);
-      const pg = prices[give.mint]?.usd;
-      const pw = prices[get.mint]?.usd;
-      if (pg && pw) setGetAmount(toAmountString((Number(giveAmount) * pg) / pw, get.decimals));
-      else showError(t('band.unknown'));
-    } catch (e) {
-      showError(e);
+  useEffect(() => {
+    if (getEdited) return undefined;
+    if (!give || !get || !positive(giveAmount)) {
+      setGetAmount('');
+      return undefined;
     }
-  }, [get, give, giveAmount, t]);
+    let current = true;
+    const timer = setTimeout(async () => {
+      try {
+        const { prices } = await api.prices([give.mint, get.mint]);
+        const pg = prices[give.mint]?.usd;
+        const pw = prices[get.mint]?.usd;
+        if (current) setGetAmount(pg && pw ? toAmountString((Number(giveAmount) * pg) / pw, get.decimals) : '');
+      } catch {
+        if (current) setGetAmount('');
+      }
+    }, QUOTE_DELAY_MS);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [give, get, giveAmount, getEdited]);
 
   const notEnough = give && positive(giveAmount) && Number(giveAmount) > Number(give.amount);
   const canCreate = Boolean(give && get && positive(giveAmount) && positive(getAmount) && !notEnough && give.mint !== get.mint);
@@ -125,6 +136,7 @@ export const useMakeOfferScreen = () => {
         give: { mint: give.mint, amount: giveAmount },
         get: { mint: get.mint, amount: getAmount },
       });
+      await saveActiveOffer({ id: offer.id, key: offer.key, maker: account.address });
       navigation.replace(Routes.ShowOfferScreen, { offer, key: offer.key });
     } catch (e) {
       showError(e);
@@ -139,10 +151,13 @@ export const useMakeOfferScreen = () => {
     giveAmount,
     getAmount,
     onGiveAmount: text => setGiveAmount(cleanAmount(text)),
-    onGetAmount: text => setGetAmount(cleanAmount(text)),
+    onGetAmount: text => {
+      setGetEdited(true);
+      setGetAmount(cleanAmount(text));
+    },
     onMax: () => give && setGiveAmount(give.amount),
-    onFairAmount,
-    canFair: Boolean(give && get && positive(giveAmount)),
+    onFairAmount: () => setGetEdited(false),
+    canFair: Boolean(give && get && positive(giveAmount) && getEdited),
     notEnough,
     quote,
     quoteLoading,
