@@ -1,42 +1,70 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import * as Clipboard from 'expo-clipboard';
 import { useTranslation } from 'react-i18next';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import api from '../../api';
 import { chooseCurrency, fetchFeatured } from '../../redux/MarketReducer';
-import { disconnect, runSigningTest } from '../../redux/WalletReducer';
-import { showError, showSuccess } from '../../utils/errors';
-import { shortAddress } from '../../utils/converter';
+import { Routes } from '../../navigators/config/routes';
+import { errorMessage, showError, showSuccess } from '../../utils/errors';
+import { decodeOfferQr } from '../../utils/converter';
 import constants from '../../utils/constants';
-import { getEnvVars } from '../../Environment';
 
 export const useHomeScreen = () => {
   const dispatch = useDispatch();
+  const navigation = useNavigation();
   const { t } = useTranslation();
   const account = useSelector(state => state.wallet.account);
   const featured = useSelector(state => state.market.featured);
   const currency = useSelector(state => state.market.currency);
+  const [balances, setBalances] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
 
   const load = useCallback(async () => {
-    const result = await dispatch(fetchFeatured());
-    setLoadFailed(fetchFeatured.rejected.match(result));
-    return result;
-  }, [dispatch]);
+    try {
+      dispatch(fetchFeatured());
+      const { tokens } = await api.walletBalances(account.address);
+      const { prices } = tokens.length ? await api.prices(tokens.map(x => x.mint)) : { prices: {} };
+      setBalances(tokens.map(x => ({ ...x, price: prices[x.mint] ?? null })));
+      setLoadFailed(false);
+      return true;
+    } catch (e) {
+      setLoadFailed(true);
+      return e;
+    }
+  }, [account.address, dispatch]);
 
-  // Prices on open, then every 30 s while Home is mounted (the server caches CoinGecko for 30 s).
-  useEffect(() => {
-    load();
-    const timer = setInterval(load, constants.timing.pricePollMs);
-    return () => clearInterval(timer);
-  }, [load]);
+  useFocusEffect(
+    useCallback(() => {
+      load();
+      const timer = setInterval(load, constants.timing.pricePollMs);
+      return () => clearInterval(timer);
+    }, [load]),
+  );
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
     const result = await load();
     setRefreshing(false);
-    if (fetchFeatured.rejected.match(result)) showError(result.payload);
+    if (result !== true) showError(result);
   }, [load]);
+
+  const tokens = useMemo(() => {
+    if (!balances) return null;
+    return balances
+      .map(b => {
+        const f = featured.find(x => x.mint === b.mint || x.devnetMint === b.mint);
+        const unit = b.price?.[currency];
+        return {
+          ...b,
+          price: b.price ? { ...b.price, change24hPct: f?.price?.change24hPct ?? null } : null,
+          value: unit != null ? unit * Number(b.amount) : null,
+        };
+      })
+      .sort((a, b) => (b.value ?? -1) - (a.value ?? -1));
+  }, [balances, currency, featured]);
+  const total = tokens?.reduce((sum, x) => sum + (x.value ?? 0), 0) ?? null;
 
   const onCopyAddress = useCallback(async () => {
     await Clipboard.setStringAsync(account.address);
@@ -48,42 +76,42 @@ export const useHomeScreen = () => {
     [currency, dispatch],
   );
 
-  // Offer screens come next (draft section 11, Thu 10 Dec).
-  const onComingSoon = useCallback(() => showSuccess(t('appMessage.comingSoon')), [t]);
+  const [scanning, setScanning] = useState(false);
+  const onMakeOffer = useCallback(() => navigation.navigate(Routes.MakeOfferScreen), [navigation]);
+  const onDemoSwap = useCallback(() => navigation.navigate(Routes.DemoOffersScreen), [navigation]);
 
-  const onDisconnect = useCallback(() => dispatch(disconnect()), [dispatch]);
-
-  // Signing test (staging only, temporary)
-  const [signingTestRole, setSigningTestRole] = useState(null);
-  const onSigningTest = useCallback(
-    async role => {
-      setSigningTestRole(role);
-      const result = await dispatch(runSigningTest(role));
-      setSigningTestRole(null);
-      if (runSigningTest.fulfilled.match(result)) {
-        const { signature, sentBy } = result.payload;
-        const key = role === 'taker' && sentBy === 'server' ? 'takerOkServerSent' : `${role}Ok`;
-        showSuccess(t(`signingTest.${key}`), shortAddress(signature));
+  const onScanned = useCallback(
+    async text => {
+      const code = decodeOfferQr(text);
+      if (!code) return t('offer.notAnOffer');
+      try {
+        const offer = await api.offer(code.offerId, { nonce: code.nonce });
+        if (offer.maker === account.address) return t('offerError.own');
+        setScanning(false);
+        navigation.navigate(Routes.ReviewOfferScreen, { source: 'qr', id: code.offerId, nonce: code.nonce, offer });
+        return null;
+      } catch (e) {
+        return errorMessage(e);
       }
     },
-    [dispatch, t],
+    [account, navigation, t],
   );
 
   return {
     account,
-    featured,
+    tokens,
+    total,
     currency,
     refreshing,
     loadFailed,
     onRefresh,
     onCopyAddress,
     onToggleCurrency,
-    onMakeOffer: onComingSoon,
-    onScanOffer: onComingSoon,
-    onDemoSwap: onComingSoon,
-    onDisconnect,
-    showSigningTest: getEnvVars().name === 'staging',
-    signingTestRole,
-    onSigningTest,
+    onMakeOffer,
+    onScanOffer: () => setScanning(true),
+    onDemoSwap,
+    scanning,
+    onCloseScanner: () => setScanning(false),
+    onScanned,
   };
 };

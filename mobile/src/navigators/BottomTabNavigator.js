@@ -1,0 +1,44 @@
+import React from 'react';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useTranslation } from 'react-i18next';
+import { Home, UserRound } from 'lucide-react-native';
+import HomeScreen from '../screens/Home';
+import ProfileScreen from '../screens/Profile';
+import { Routes, noHeader } from './config/routes';
+import variable from '../styles/variable';
+import { Metrics } from '../styles/metrics';
+import labelStyles from '../styles/label-styles';
+
+const Tab = createBottomTabNavigator();
+
+const TABS = [
+  { name: Routes.HomeScreen, component: HomeScreen, icon: Home, label: 'common.home' },
+  { name: Routes.ProfileScreen, component: ProfileScreen, icon: UserRound, label: 'common.profile' },
+];
+
+const BottomTabNavigator = () => {
+  const { t } = useTranslation();
+  return (
+    <Tab.Navigator
+      screenOptions={{
+        ...noHeader,
+        tabBarActiveTintColor: variable.color.primary,
+        tabBarInactiveTintColor: variable.color.hint,
+        tabBarLabelStyle: labelStyles.miniDarkLabel500,
+      }}>
+      {TABS.map(tab => (
+        <Tab.Screen
+          key={tab.name}
+          name={tab.name}
+          component={tab.component}
+          options={{
+            title: t(tab.label),
+            tabBarIcon: ({ color }) => React.createElement(tab.icon, { size: Metrics.icon.md, color }),
+          }}
+        />
+      ))}
+    </Tab.Navigator>
+  );
+};
+
+export default BottomTabNavigator;

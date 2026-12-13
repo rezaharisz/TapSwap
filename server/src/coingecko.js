@@ -1,7 +1,3 @@
-// CoinGecko Pro API client. The only place that holds the API key.
-// Every response is cached for a short time (per endpoint) and identical calls in flight are shared,
-// so many phones looking at the same token cost one CoinGecko call.
-
 const BASE_URL = process.env.COINGECKO_BASE_URL ?? 'https://pro-api.coingecko.com/api/v3';
 const API_KEY = process.env.COINGECKO_API_KEY;
 const NETWORK = 'solana';
@@ -9,7 +5,6 @@ const MAX_CACHE_ENTRIES = 2000;
 
 if (!API_KEY) console.warn('COINGECKO_API_KEY is not set: CoinGecko calls will fail.');
 
-// Seconds each kind of data stays fresh.
 export const TTL = {
   price: 30,
   tokenInfo: 600,
@@ -20,8 +15,8 @@ export const TTL = {
   search: 3600,
 };
 
-const cache = new Map(); // url -> { expires, value }
-const inFlight = new Map(); // url -> Promise
+const cache = new Map();
+const inFlight = new Map();
 
 export class CoinGeckoError extends Error {
   constructor(status, message) {
@@ -68,9 +63,6 @@ const get = async (path, params, ttlSeconds) => {
 
 const num = v => (v === null || v === undefined || v === '' ? null : Number(v));
 
-// --- Coin-level data (tokens with a CoinGecko coin page) --------------------
-
-/** USD and IDR price for CoinGecko coin ids, e.g. ['solana', 'seeker']. */
 export const simplePrices = async ids => {
   const data = await get(
     '/simple/price',
@@ -96,9 +88,6 @@ export const search = async query => {
   }));
 };
 
-// --- Onchain (GeckoTerminal) data on Solana, by token mint address ---------
-
-/** USD price by mint address, for any token with a pool, including long-tail tokens with no coin page. */
 export const tokenPrices = async addresses => {
   const data = await get(
     `/onchain/simple/networks/${NETWORK}/token_price/${addresses.join(',')}`,
@@ -134,7 +123,7 @@ export const tokenInfo = async address => {
     coinId: a.coingecko_coin_id ?? null,
     gtScore: num(a.gt_score),
     gtVerified: Boolean(a.gt_verified),
-    mintAuthority: a.mint_authority ?? 'unknown', // 'yes' | 'no' | 'unknown'
+    mintAuthority: a.mint_authority ?? 'unknown',
     freezeAuthority: a.freeze_authority ?? 'unknown',
     isHoneypot: a.is_honeypot ?? 'unknown',
     holderCount: a.holders?.count ?? null,
@@ -177,7 +166,6 @@ export const tokenPools = async address => {
 
 export const OHLCV_TIMEFRAMES = ['minute', 'hour', 'day'];
 
-/** Candles, oldest first: [{ t, open, high, low, close, volumeUsd }]. */
 export const poolOhlcv = async (pool, { timeframe = 'hour', aggregate = 1, limit = 24 } = {}) => {
   const data = await get(
     `/onchain/networks/${NETWORK}/pools/${pool}/ohlcv/${timeframe}`,

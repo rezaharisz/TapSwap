@@ -14,12 +14,6 @@ import styles from './styles';
 
 const ERROR_MS = 2500;
 
-/**
- * Full-screen QR scanner: live camera, or a photo from the gallery.
- * `onScanned(data)` may return a promise. Resolve to an error text to show it here and keep
- * scanning (e.g. "not a TapSwap Coin offer"); resolve to nothing when the code was handled, and the
- * parent closes the modal.
- */
 const QrScannerModal = ({ visible, onClose, onScanned, title, hint }) => {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -30,7 +24,6 @@ const QrScannerModal = ({ visible, onClose, onScanned, title, hint }) => {
   const locked = useRef(false);
   const errorTimer = useRef(null);
 
-  // Fresh state every time it opens; ask for the camera straight away the first time.
   useEffect(() => {
     if (!visible) return undefined;
     locked.current = false;
@@ -89,7 +82,6 @@ const QrScannerModal = ({ visible, onClose, onScanned, title, hint }) => {
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <View style={styles.root}>
-        {/* Light icons on the dark camera; unmounting restores the app's dark status bar. */}
         {visible ? <StatusBar style="light" /> : null}
         {granted && visible ? (
           <CameraView
@@ -101,7 +93,6 @@ const QrScannerModal = ({ visible, onClose, onScanned, title, hint }) => {
           />
         ) : null}
 
-        {/* Top bar */}
         <View style={[styles.topBar, { paddingTop: insets.top + Metrics.spacing.sm }]}>
           <Pressable onPress={onClose} style={styles.roundButton} hitSlop={Metrics.spacing.sm} accessibilityRole="button" accessibilityLabel={t('common.close')}>
             <X size={Metrics.icon.lg} color={variable.color.light} />
@@ -127,7 +118,6 @@ const QrScannerModal = ({ visible, onClose, onScanned, title, hint }) => {
           )}
         </View>
 
-        {/* Middle: aiming frame, or the camera permission prompt */}
         <View style={styles.middle} pointerEvents="box-none">
           {granted ? (
             <>
@@ -158,7 +148,6 @@ const QrScannerModal = ({ visible, onClose, onScanned, title, hint }) => {
           ) : null}
         </View>
 
-        {/* Bottom: gallery */}
         <View style={[styles.bottomBar, { paddingBottom: insets.bottom + Metrics.spacing.lg }]}>
           <Pressable
             onPress={pickFromGallery}

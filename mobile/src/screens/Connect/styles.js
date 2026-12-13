@@ -1,8 +1,6 @@
 import { StyleSheet } from 'react-native';
 import { Metrics } from '../../styles/metrics';
 
-// Seeker Connect's native button cannot be measured by React Native: it needs an explicit height
-// (its design height is 56).
 const SEEKER_BUTTON_HEIGHT = 56;
 
 export default StyleSheet.create({

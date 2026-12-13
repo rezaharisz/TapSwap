@@ -5,8 +5,6 @@ import constants from '../utils/constants';
 import id from './locales/id.json';
 import en from './locales/en.json';
 
-// English is the default (the hackathon judges are international, draft 9.1), also on phones set to
-// Indonesian, so the demo video is in English. Indonesian is chosen in the app and then saved.
 export const SUPPORTED_LANGUAGES = ['en', 'id'];
 const DEFAULT_LANGUAGE = 'en';
 

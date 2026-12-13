@@ -14,8 +14,6 @@ import variable from '../../../styles/variable';
 import { Metrics } from '../../../styles/metrics';
 import styles from './styles';
 
-// Searchable list in a bottom sheet. Open with sheetRef.current.present().
-//   itemKey: [field] or [field1, field2] shown as "field1 - field2"; itemHeader: small label above.
 const BottomSheetListing = ({
   sheetRef,
   title,
@@ -27,7 +25,7 @@ const BottomSheetListing = ({
   itemHeader,
   onSelectItem,
   onClose,
-  selectedKey, // optional: value of itemKey[0] to mark as selected
+  selectedKey,
   loading = false,
   emptyText,
 }) => {
@@ -54,8 +52,6 @@ const BottomSheetListing = ({
     onClose?.();
   }, [onClose]);
 
-  // BottomSheetModal does not handle the Android back button, so without this Back closes the
-  // screen (or the app) behind the sheet. While the sheet is open, Back only closes the sheet.
   useEffect(() => {
     if (!isOpen) return undefined;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {

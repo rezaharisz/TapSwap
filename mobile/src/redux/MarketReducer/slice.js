@@ -2,9 +2,9 @@ import { createSlice } from '@reduxjs/toolkit';
 import constants from '../../utils/constants';
 
 const initialState = {
-  featured: [], // [{ symbol, coinId, mint, devnetMint, price: { usd, idr, change24hPct } }]
+  featured: [],
   featuredUpdatedAt: null,
-  tokens: {}, // mint -> /market/tokens/:mint response (token, price, safety, pools)
+  tokens: {},
   currency: constants.currency.usd,
 };
 

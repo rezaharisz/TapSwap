@@ -1,58 +1,21 @@
-// Devnet signing test for the two-signer swap (draft §5.1), with the demo wallet as the other party.
-// Remove once the real swap flow works.
 import bs58 from 'bs58';
 import { ComputeBudgetProgram, Message, PublicKey, Transaction, TransactionExpiredBlockheightExceededError, TransactionInstruction } from '@solana/web3.js';
 import { getConnection, getDemoWallet } from './solana.js';
+import { MAX_PRIORITY_FEE_LAMPORTS, onlyComputeBudgetChanged, priorityFeeLamports, toBase64 } from './txRules.js';
 
 const MEMO_PROGRAM = new PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr');
 const TEST_TTL_MS = 5 * 60 * 1000;
 const COMPUTE_UNITS = 50_000;
 const PRIORITY_MICROLAMPORTS = 1_000;
 const FEE_LAMPORTS = 2 * 5000 + Math.ceil((COMPUTE_UNITS * PRIORITY_MICROLAMPORTS) / 1e6);
-// The app matches these texts (mobile/src/utils/errors).
 const NO_SOL_USER = 'Your wallet has no devnet SOL to pay the fee';
 const NO_SOL_DEMO = 'The demo wallet has no devnet SOL to pay the fee';
 const NOT_LANDED = 'The transaction never reached devnet';
 const WALLET_SEND_WAIT_MS = 20 * 1000;
-// Wallets may change the priority fee while signing; above this, the other side pays too much.
-const MAX_PRIORITY_FEE_LAMPORTS = 100_000;
 const tests = new Map();
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-const isComputeBudget = ix => ix.programId.equals(ComputeBudgetProgram.programId);
-
-/** Priority fee in lamports set by the transaction's compute-budget instructions. */
-const priorityFeeLamports = tx => {
-  let units = 200_000;
-  let microLamports = 0n;
-  for (const ix of tx.instructions.filter(isComputeBudget)) {
-    if (ix.data[0] === 2) units = ix.data.readUInt32LE(1);
-    if (ix.data[0] === 3) microLamports = ix.data.readBigUInt64LE(1);
-  }
-  return Number((BigInt(units) * microLamports + 999_999n) / 1_000_000n);
-};
-
-/** True if `after` differs from `before` only in compute-budget instructions. */
-const onlyComputeBudgetChanged = (before, after) => {
-  if (!after.feePayer?.equals(before.feePayer) || after.recentBlockhash !== before.recentBlockhash) return false;
-  const a = before.instructions.filter(ix => !isComputeBudget(ix));
-  const b = after.instructions.filter(ix => !isComputeBudget(ix));
-  return (
-    a.length === b.length &&
-    a.every(
-      (ix, i) =>
-        ix.programId.equals(b[i].programId) &&
-        ix.data.equals(b[i].data) &&
-        ix.keys.length === b[i].keys.length &&
-        ix.keys.every(
-          (k, j) => k.pubkey.equals(b[i].keys[j].pubkey) && k.isSigner === b[i].keys[j].isSigner && k.isWritable === b[i].keys[j].isWritable,
-        ),
-    )
-  );
-};
-
 const fail = message => Object.assign(new Error(message), { status: 400 });
-const toBase64 = tx => tx.serialize({ requireAllSignatures: false, verifySignatures: false }).toString('base64');
 
 const prune = () => {
   const now = Date.now();
@@ -77,7 +40,6 @@ export const startSigningTest = async ({ wallet, role }) => {
     throw fail(role === 'maker' ? NO_SOL_DEMO : NO_SOL_USER);
   }
   const { blockhash, lastValidBlockHeight } = await getConnection().getLatestBlockhash();
-  // Our own compute budget: without one, Phantom adds its own while signing and breaks the other signature.
   const tx = new Transaction({ feePayer, blockhash, lastValidBlockHeight }).add(
     ComputeBudgetProgram.setComputeUnitLimit({ units: COMPUTE_UNITS }),
     ComputeBudgetProgram.setComputeUnitPrice({ microLamports: PRIORITY_MICROLAMPORTS }),
@@ -177,7 +139,6 @@ export const finishSigningTest = async (id, body) => {
   tx.addSignature(test.wallet, sigBytes);
   if (!tx.verifySignatures()) throw fail('The wallet changed the transaction while signing (taker path breaks)');
 
-  // Fake Wallet only simulates sending, so if the wallet's send doesn't show up, the server sends it.
   let sentBy = 'wallet';
   let status = await waitForStatus(connection, signature, WALLET_SEND_WAIT_MS);
   if (!status) {

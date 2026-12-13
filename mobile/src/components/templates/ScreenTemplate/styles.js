@@ -11,7 +11,6 @@ export default StyleSheet.create({
     flex: 1,
   },
   content: {
-    // Fill the screen height so a child can push itself to the middle (EmptyState `fill`).
     flexGrow: 1,
     padding: Metrics.padding.outer,
     paddingBottom: Metrics.spacing.xlg,

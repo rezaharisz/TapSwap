@@ -2,7 +2,6 @@ import Toast from 'react-native-toast-message';
 import i18n from '../../i18n';
 import { walletErrorCode } from '../wallet';
 
-// Server error texts (English) -> translation keys in the `api` section.
 const KNOWN = [
   ['Not found on CoinGecko', 'api.notOnCoinGecko'],
   ['Market data is unavailable', 'api.marketUnavailable'],
@@ -10,11 +9,18 @@ const KNOWN = [
   ['Your wallet has no devnet SOL', 'signingTest.noSolUser'],
   ['The demo wallet has no devnet SOL', 'signingTest.noSolDemo'],
   ['The transaction never reached devnet', 'signingTest.notLanded'],
+  ['This offer has already been used', 'offerError.used'],
+  ['This QR code is out of date', 'offerError.outdated'],
+  ['already taking this offer', 'offerError.taken'],
+  ['Offer not found', 'offerError.notFound'],
+  ['cannot take your own offer', 'offerError.own'],
+  ['The price has moved', 'offerError.priceMoved'],
+  ['expired before', 'offerError.expired'],
+  ['changed the swap while signing', 'offerError.walletChanged'],
   ['timeout', 'api.timeout'],
   ['network', 'api.network'],
 ];
 
-// Seeker Connect error codes -> translation keys in the `wallet` section.
 const WALLET_ERRORS = {
   'no-wallet-found': 'wallet.noWallet',
   'association-failed': 'wallet.couldNotOpen',

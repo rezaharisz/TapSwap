@@ -33,7 +33,6 @@ const ConnectScreen = () => {
           {isConnecting ? (
             <ActivityIndicator style={styles.connectButton} color={variable.color.primary} />
           ) : (
-            // The native "Connect with Seeker" button from Seeker Connect; it opens any MWA wallet.
             <SeekerConnectButton onPress={onConnect} style={styles.connectButton} theme="light" />
           )}
           <Gap height={Metrics.spacing.sm} />

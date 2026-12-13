@@ -7,7 +7,25 @@
     "confirm": "Confirm",
     "search": "Search",
     "noResults": "No results",
-    "close": "Close"
+    "close": "Close",
+    "home": "Home",
+    "profile": "Profile"
+  },
+  "profile": {
+    "wallet": "Wallet",
+    "walletName": "Wallet",
+    "address": "Address",
+    "network": "Network",
+    "solBalance": "SOL balance (pays network fees)",
+    "copyAddress": "Copy address",
+    "openExplorer": "View on Solana Explorer",
+    "settings": "Settings",
+    "language": "Language",
+    "currency": "Currency",
+    "disconnect": "Disconnect wallet",
+    "disconnectHint": "You can connect again at any time.",
+    "disconnectConfirm": "Disconnect this wallet?",
+    "disconnectDesc": "Your tokens stay in your wallet. TapSwap Coin only forgets the connection."
   },
   "connect": {
     "point1": "Scan a QR or tap phones to swap with the person in front of you.",
@@ -30,6 +48,9 @@
     "scanOffer": "Scan offer",
     "demoSwap": "Try a demo swap",
     "tokens": "Tokens",
+    "yourTokens": "Your tokens",
+    "noTokens": "No tokens yet",
+    "noTokensDesc": "Try a demo swap, or ask someone to send you tokens on devnet.",
     "pricesUnavailable": "Prices are unavailable",
     "pullToRetry": "Pull down to try again."
   },
@@ -57,6 +78,138 @@
     "noQrInImage": "No QR code found in this photo.",
     "cameraBlocked": "Camera access is turned off. Allow it in the phone settings, or choose a photo from the gallery."
   },
+  "offer": {
+    "youGive": "You give",
+    "youGet": "You get",
+    "youPay": "You pay",
+    "worth": "≈ {{value}}",
+    "noPrice": "no price",
+    "demoCounterparty": "Demo counterparty",
+    "notAnOffer": "This is not a TapSwap Coin offer.",
+    "networkFee": "Network fee (paid by the person who scans)",
+    "fee": "{{sol}} SOL",
+    "feeWithAccount": "{{sol}} SOL, including a new token account",
+    "checkFailed": "This swap does not match what is shown, so it was not signed.",
+    "otherPerson": "Other person"
+  },
+  "make": {
+    "title": "Make offer",
+    "chooseGive": "Choose what you give",
+    "chooseGet": "Choose what you want",
+    "pickToken": "Choose token",
+    "amount": "Amount",
+    "balance": "You have {{amount}}",
+    "max": "Max",
+    "fair": "Fair amount",
+    "notEnough": "You have only {{amount}} {{symbol}}.",
+    "sameToken": "Pick two different tokens.",
+    "showQr": "Show QR code",
+    "noTokens": "No tokens in this wallet yet."
+  },
+  "show": {
+    "title": "Your offer",
+    "scanMe": "Ask the other person to scan this code in TapSwap Coin.",
+    "openFor": "Open for {{time}}",
+    "takerJoined": "{{address}} wants to take this offer",
+    "sign": "Sign the swap",
+    "signHint": "Your wallet signs, but nothing moves until the other person signs too.",
+    "signWithin": "Sign within {{time}}",
+    "waitingTaker": "Signed. Waiting for {{address}} to sign and send…",
+    "sending": "Sending to devnet…",
+    "needsRefresh": "The swap ran out of time before both of you signed.",
+    "refresh": "Build again",
+    "newQr": "New QR code",
+    "cancel": "Cancel offer",
+    "cancelConfirm": "Cancel this offer?",
+    "cancelDesc": "The QR code will stop working.",
+    "keep": "Keep it",
+    "cancelled": "Offer cancelled",
+    "expired": "This offer expired. Make a new one."
+  },
+  "review": {
+    "title": "Review offer",
+    "from": "From {{address}}",
+    "sign": "Accept and sign",
+    "joining": "Joining the offer…",
+    "waitingMaker": "Waiting for the other person to sign…",
+    "signing": "Confirm in your wallet…",
+    "sending": "Sending to devnet…",
+    "retry": "Sign and send again",
+    "refresh": "Build again",
+    "makerMustRefresh": "The swap ran out of time. Ask the other person to tap Build again.",
+    "confirmYellow": "I accept a price {{pct}} worse than CoinGecko's.",
+    "confirmRed": "This price is {{pct}} worse than CoinGecko's. To go ahead, type the amount you pay ({{amount}}).",
+    "typeAmount": "Amount you pay",
+    "cancelled": "The other person cancelled this offer."
+  },
+  "band": {
+    "green": "Fair price",
+    "yellow": "{{pct}} from the market price",
+    "red": "{{pct}} from the market price",
+    "unknown": "No market price for one of the tokens",
+    "favoursYou": "in your favour",
+    "favoursThem": "in their favour",
+    "basis": "Compared with CoinGecko prices right now."
+  },
+  "savings": {
+    "buy": "Buying this on a pool would cost about {{pool}}. Here you pay {{here}}.",
+    "sell": "Selling this on a pool would bring about {{pool}}. Here you get {{here}}.",
+    "saved": "About {{amount}} better than the pool.",
+    "poolTooSmall": "The pools for this token are too small to buy this much at once.",
+    "noPool": "No SOL or USDC pool found for this token.",
+    "basis": "Estimate from the deepest pool on CoinGecko: {{pool}}, {{liquidity}} liquidity."
+  },
+  "safety": {
+    "title": "Safety check: {{symbol}}",
+    "green": "Looks fine",
+    "yellow": "Be careful",
+    "red": "Risky",
+    "listed": "Verified on CoinGecko",
+    "unavailable": "Safety data is unavailable right now.",
+    "honeypot": "Flagged as a honeypot: you may not be able to sell it",
+    "mintAuthorityOn": "Someone can still mint more",
+    "mintAuthorityOff": "No one can mint more",
+    "mintAuthorityUnknown": "Unknown whether more can be minted",
+    "freezeAuthorityOn": "Someone can freeze holders' tokens",
+    "freezeAuthorityOff": "No one can freeze it",
+    "freezeAuthorityUnknown": "Unknown whether it can be frozen",
+    "mintAuthorityIssuer": "The issuer can mint more (normal for stablecoins and project tokens)",
+    "freezeAuthorityIssuer": "The issuer can freeze this token (normal for stablecoins)",
+    "top10": "Top 10 holders own {{pct}}",
+    "top10Unknown": "Holder data unavailable",
+    "liquidity": "Pool liquidity {{amount}}",
+    "noLiquidity": "No SOL, USDC or USDT pool",
+    "poolAge": "Oldest pool is {{days}} days old",
+    "poolAgeUnknown": "Pool age unknown"
+  },
+  "receipt": {
+    "title": "Swap complete",
+    "gave": "You gave",
+    "got": "You got",
+    "with": "With",
+    "transaction": "Transaction",
+    "viewExplorer": "View on Solana Explorer",
+    "valueAtSwap": "Value at the time of the swap, from CoinGecko",
+    "done": "Done"
+  },
+  "demo": {
+    "title": "Demo swap",
+    "intro": "Swap with our demo counterparty on devnet. It signs straight away, so you can try the whole swap on one phone.",
+    "gives": "Gives you",
+    "wants": "For",
+    "empty": "No demo offers right now",
+    "emptyDesc": "Prices may be unavailable. Pull down to try again."
+  },
+  "offerError": {
+    "used": "This offer has already been used.",
+    "outdated": "This QR code is out of date. Ask for a new one.",
+    "taken": "Someone else is already taking this offer.",
+    "notFound": "Offer not found. It may have expired.",
+    "own": "This is your own offer.",
+    "priceMoved": "The price has moved. Reload the demo offers.",
+    "expired": "The swap ran out of time. Build it again.",
+    "walletChanged": "The wallet changed the swap while signing. Try again."
+  },
   "appMessage": {
     "errorTitle": "Something went wrong",
     "errorDesc": "Please try again.",
@@ -68,5 +221,11 @@
     "invalidToken": "This is not a valid token address.",
     "timeout": "The server did not respond. Try again.",
     "network": "Cannot reach the server. Check your internet."
+  },
+  "web": {
+    "solana": "Solana Explorer",
+    "failed": "Could not load this page. Check your internet and try again.",
+    "retry": "Try again",
+    "refresh": "Refresh"
   }
 }

@@ -4,7 +4,6 @@ import { Metrics } from '../../../styles/metrics';
 import { sheetEdge } from '../../molecules/BottomSheet/styles';
 
 export default StyleSheet.create({
-  // Same edge as the plain BottomSheet, so every sheet in the app looks alike.
   background: {
     borderTopLeftRadius: Metrics.radius.lg,
     borderTopRightRadius: Metrics.radius.lg,

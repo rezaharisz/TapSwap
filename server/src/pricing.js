@@ -1,13 +1,19 @@
-// Price band: compares the two sides of an offer at CoinGecko prices (draft section 6).
-// Within 3%: green. 3 to 10%: yellow (taker confirms). Over 10%: red (taker types the amount again).
-
 export const BAND_RULES = { greenPct: 3, yellowPct: 10 };
 
-/**
- * @param giveUsd value of what the maker gives (= what the taker receives)
- * @param getUsd  value of what the maker gets  (= what the taker pays)
- * @returns { level, deviationPct, favours } — favours is 'maker' | 'taker' | 'even'
- */
+const POOL_FEE = 0.0025;
+
+export const poolBuyCostUsd = (valueUsd, liquidityUsd, fee = POOL_FEE) => {
+  const reserve = liquidityUsd / 2;
+  if (!(valueUsd > 0) || !(reserve > 0) || valueUsd >= reserve * 0.9) return null;
+  return (valueUsd * reserve) / (reserve - valueUsd) / (1 - fee);
+};
+
+export const poolSellProceedsUsd = (valueUsd, liquidityUsd, fee = POOL_FEE) => {
+  const reserve = liquidityUsd / 2;
+  if (!(valueUsd > 0) || !(reserve > 0)) return null;
+  return ((valueUsd * (1 - fee)) * reserve) / (reserve + valueUsd * (1 - fee));
+};
+
 export const priceBand = (giveUsd, getUsd, rules = BAND_RULES) => {
   if (!(giveUsd > 0) || !(getUsd > 0)) return { level: 'unknown', deviationPct: null, favours: null };
   const deviationPct = (Math.abs(giveUsd - getUsd) / Math.max(giveUsd, getUsd)) * 100;

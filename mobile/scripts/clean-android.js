@@ -1,4 +1,3 @@
-// Removes the generated android/ folder and the saved setup, for a fresh npm run android:setup:*.
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');

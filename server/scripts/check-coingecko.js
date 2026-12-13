@@ -1,5 +1,3 @@
-// Day-1 check: every CoinGecko call the app relies on works with our key, for SKR and two more tokens.
-// Run: npm run check:coingecko
 import 'dotenv/config';
 import * as cg from '../src/coingecko.js';
 import { assessToken, trustedPools } from '../src/safety.js';

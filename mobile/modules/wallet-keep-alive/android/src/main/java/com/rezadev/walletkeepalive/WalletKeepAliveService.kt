@@ -10,12 +10,6 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 
-/**
- * Runs as a foreground service while the wallet app is open on top of TapSwap Coin. Without it, Android
- * freezes the app about 10 seconds after it goes to the background, so the wallet's answer waits until
- * the user switches back. The notification is low priority and, without the notification permission,
- * is not shown at all; the service still runs.
- */
 class WalletKeepAliveService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -36,7 +30,6 @@ class WalletKeepAliveService : Service() {
         return START_NOT_STICKY
     }
 
-    /** Android 14+: the short service ran out of time. Stop, or Android treats it as an ANR. */
     override fun onTimeout(startId: Int) {
         stopSelf()
     }

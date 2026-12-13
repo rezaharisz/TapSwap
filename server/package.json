@@ -12,10 +12,13 @@
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
     "check:coingecko": "node scripts/check-coingecko.js",
-    "demo-wallet": "node scripts/demo-wallet.js"
+    "demo-wallet": "node scripts/demo-wallet.js",
+    "demo-tokens": "node scripts/demo-tokens.js",
+    "test-swap": "node scripts/test-swap.js"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
+    "@solana/spl-token": "^0.4.15",
     "@solana/web3.js": "^1.99.0",
     "bs58": "^4.0.1",
     "dotenv": "^18.0.10",

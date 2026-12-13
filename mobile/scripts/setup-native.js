@@ -1,5 +1,3 @@
-// Generates the native project for one flavor: node scripts/setup-native.js <android|ios> <staging|prod> [--clean]
-// Switching flavor always regenerates from scratch, because the package name changes.
 const { execFileSync, execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -23,7 +21,6 @@ const run = (command, cwd = ROOT) => {
   execSync(command, { stdio: 'inherit', cwd, env: environment });
 };
 
-// Gradle daemons keep files in android/ open on Windows, which breaks a clean prebuild.
 const stopGradle = () => {
   const androidDir = path.join(ROOT, 'android');
   const wrapper = path.join(androidDir, process.platform === 'win32' ? 'gradlew.bat' : 'gradlew');

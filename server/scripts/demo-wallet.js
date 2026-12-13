@@ -1,4 +1,3 @@
-// Creates the demo wallet if missing and shows its devnet balance. Add `-- airdrop` to ask the faucet for 1 SOL.
 import 'dotenv/config';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

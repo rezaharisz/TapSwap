@@ -1,5 +1,3 @@
-// Builds, installs and opens the app on an emulator or connected device: npm run android | npm run ios
-// Uses the flavor saved by the matching setup command.
 const { spawnSync } = require('child_process');
 const { ROOT, expoEnv, readConfig, requireSetup } = require('./native-config');
 
@@ -17,7 +15,6 @@ try {
   process.exit(1);
 }
 
-// npm keeps `--device` for itself and exposes it as npm_config_device.
 const device = process.argv.includes('--device') || process.env.npm_config_device === 'true';
 console.log(`Running TapSwap Coin ${selection.env.toUpperCase()} on ${platform}...`);
 

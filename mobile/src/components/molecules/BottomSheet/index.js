@@ -5,12 +5,10 @@ import labelStyles from '../../../styles/label-styles';
 import { Metrics } from '../../../styles/metrics';
 import styles from './styles';
 
-// Modal sheet from the bottom. `dismissable=false` keeps it open while something is running.
 const BottomSheet = ({ visible, title, children, footer, onClose, dismissable = true }) => {
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={dismissable ? onClose : undefined}>
-      {/* Android draws edge-to-edge, so the window no longer shrinks for the keyboard: pad on both. */}
       <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <Pressable style={styles.backdrop} onPress={dismissable ? onClose : undefined} />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + Metrics.padding.outer }]}>

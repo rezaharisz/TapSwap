@@ -1,7 +1,3 @@
-// Builds a release APK (JS bundle built in, no Metro needed) for the flavor set up last, and copies it
-// to dist/. Usage: npm run android:release
-// Signed with the debug keystore: fine to install on demo phones, not for the Play Store.
-// The server address comes from Environment.js, or EXPO_PUBLIC_API_URL in .env.local if set.
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');

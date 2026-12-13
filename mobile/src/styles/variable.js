@@ -19,7 +19,6 @@ export default {
     blue: '#0A5EB0',
     blueSoft: '#DAECF4',
 
-    // Safety card and price band levels
     levelGreen: '#3DAE4F',
     levelGreenSoft: '#DFFBE6',
     levelYellow: '#E2A013',

@@ -1,4 +1,3 @@
-// The demo wallet (draft §5.4) is DEMO_WALLET_SECRET in .env, written by `npm run demo-wallet`.
 import { Connection, Keypair } from '@solana/web3.js';
 
 let connection = null;

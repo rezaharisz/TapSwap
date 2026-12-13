@@ -1,21 +1,15 @@
-// Token safety card: turns CoinGecko onchain data into green / yellow / red plus the reasons.
-// The thresholds are ours (draft section 6) and are meant to be tuned after testing.
-
 export const SAFETY_RULES = {
-  maxTop10Pct: 50, // top 10 holders own more than this -> red (yellow for listed tokens)
-  minLiquidityUsd: 10_000, // total pool liquidity below this -> yellow
-  minPoolAgeDays: 7, // oldest pool younger than this -> yellow
+  maxTop10Pct: 50,
+  minLiquidityUsd: 10_000,
+  minPoolAgeDays: 7,
 };
 
-// Only pools against these count for liquidity and pool age. A pool against an unknown token can
-// report any "liquidity" it likes (its price is made up too), so it would make a scam look safe.
 export const TRUSTED_QUOTES = new Set([
-  'So11111111111111111111111111111111111111112', // wSOL
-  'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', // USDC
-  'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB', // USDT
+  'So11111111111111111111111111111111111111112',
+  'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+  'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB',
 ]);
 
-/** Pools of `mint` whose other side is SOL, USDC or USDT. */
 export const trustedPools = (mint, pools) =>
   pools.filter(p => {
     const other = p.baseMint === mint ? p.quoteMint : p.baseMint;
@@ -25,18 +19,8 @@ export const trustedPools = (mint, pools) =>
 const DAY_MS = 24 * 60 * 60 * 1000;
 const RANK = { green: 0, yellow: 1, red: 2 };
 
-/**
- * A token CoinGecko lists with its own coin page and marks as verified is "listed".
- * Stablecoins and project tokens (USDC, SKR) keep a mint/freeze authority on purpose, so for
- * listed tokens an active authority is shown as a note instead of turning the card red.
- */
 export const isListed = info => Boolean(info.coinId && info.gtVerified);
 
-/**
- * @param info   from coingecko.tokenInfo
- * @param allPools from coingecko.tokenPools (filtered here to trusted pairs)
- * @returns { level, listed, checks: [{ id, level, value }], liquidityUsd, oldestPoolDays }
- */
 export const assessToken = (info, allPools, rules = SAFETY_RULES) => {
   const listed = isListed(info);
   const pools = trustedPools(info.address, allPools);

@@ -10,9 +10,6 @@ const fontFamily = {
   800: 'Poppins-ExtraBold',
 };
 
-// Labels are generated for every size x color x weight, so names always follow
-// `<size><Color>Label<weight>`, for example `smallDarkLabel500` or `normalPrimaryLabel700`.
-// To add a color, add it here; it must exist in variable.color.
 const LABEL_COLORS = {
   Dark: 'dark',
   Light: 'light',
@@ -49,7 +46,6 @@ const buildLabels = () => {
 const labelStyles = StyleSheet.create({
   ...buildLabels(),
 
-  // Other
   errorLabel: {
     color: variable.color.warning,
     fontSize: Metrics.fontSize.small,

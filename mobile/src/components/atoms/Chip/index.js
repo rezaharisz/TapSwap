@@ -3,7 +3,6 @@ import { Pressable, Text } from 'react-native';
 import labelStyles from '../../../styles/label-styles';
 import styles from './styles';
 
-// Selectable pill, e.g. kelurahan or material choice.
 const Chip = ({ label, selected, onPress }) => (
   <Pressable
     onPress={onPress}

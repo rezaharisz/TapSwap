@@ -1,11 +1,19 @@
 export const Routes = Object.freeze({
-  // Root stack
   SplashScreen: 'SplashScreen',
   ConnectScreen: 'ConnectScreen',
-  HomeScreen: 'HomeScreen',
+  MainTabs: 'MainTabs',
 
-  // Next (draft section 8): MakeOfferScreen, ShowOfferScreen, ScanOfferScreen, ReviewOfferScreen,
-  // ReceiptScreen, HistoryScreen, TokenDetailScreen
+  HomeScreen: 'HomeScreen',
+  ProfileScreen: 'ProfileScreen',
+
+  MakeOfferScreen: 'MakeOfferScreen',
+  ShowOfferScreen: 'ShowOfferScreen',
+  ReviewOfferScreen: 'ReviewOfferScreen',
+  ReceiptScreen: 'ReceiptScreen',
+  DemoOffersScreen: 'DemoOffersScreen',
+
+  WebViewScreen: 'WebViewScreen',
+
 });
 
 export const noHeader = { headerShown: false };

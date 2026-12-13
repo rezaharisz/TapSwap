@@ -5,7 +5,327 @@ Face-to-face token swaps on Solana at a fair CoinGecko price, signed on two phon
 TapSwap Coin has no token of its own. It is not related to the TapSwap Telegram game or its TAPS token.
 
 - `mobile/`: the Android app (React Native, Expo). Code rules: [mobile/STRUCTURE.md](mobile/STRUCTURE.md).
-- `server/`: the API. It relays CoinGecko data (the API key stays on the server) and, later, builds the swap transactions.
+- `server/`: the API. It relays CoinGecko data (the API key stays on the server), keeps the offers, and builds the
+  swap transactions.
+
+## How a swap works
+
+One transaction, two signers. The maker's token goes to the taker and the taker's token goes to the maker, in the same
+transaction, so neither side can send without receiving.
+
+The maker cannot sign before the taker is known, because the transaction moves tokens to the taker's token account.
+So the QR code comes first, and the maker signs after the taker joins:
+
+1. **Maker** makes an offer (`POST /offers`). The server returns the offer, the QR text `ts:1:<offerId>:<nonce>` and a
+   maker key.
+2. **Taker** scans the QR code, reviews the offer (fair price, savings line, safety card) and joins
+   (`POST /offers/:id/accept`). The server builds the transaction and returns a taker key.
+3. **Maker's phone**, which polls the offer, sees the taker and asks the wallet to sign without sending
+   (`signTransactions`). It posts the result to `POST /offers/:id/maker-signature`.
+4. **Taker** signs and sends (`signAndSendTransactions`) and posts the signature to `POST /offers/:id/taker-signature`.
+   The server sends the transaction too, because some wallets only simulate sending (Fake Wallet), and waits for
+   devnet to confirm it.
+5. **Both phones** show the receipt.
+
+### Offer states
+
+| Status                 | Meaning                                                                                                                |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `open`                 | The maker made it and shows the QR code. Expires after 30 minutes.                                                     |
+| `awaiting_maker`       | A taker scanned and joined; the server built the transaction; the maker signs it.                                      |
+| `awaiting_taker`       | The maker signed; the taker signs and sends.                                                                           |
+| `sending`              | The server is waiting for devnet.                                                                                      |
+| `filled`               | Done; the offer holds the transaction signature.                                                                       |
+| `needs_refresh`        | The transaction expired or failed. The maker refreshes it for the same taker, or reopens the offer with a new QR code. |
+| `cancelled`, `expired` | Ended. Old QR codes then answer "already used".                                                                        |
+
+- A blockhash lasts about a minute (150 blocks), so a built transaction is marked stale after 60 seconds and the app
+  offers Refresh (`POST /offers/:id/refresh`, or `{ "reopen": true }` to drop the taker and show a new QR code).
+- `POST /offers/:id/cancel` withdraws the offer.
+- Changing an offer needs its key, sent in the `X-Offer-Key` header: the maker key from create, the taker key from
+  accept. Without a key, `GET /offers/:id` only works with the QR nonce and only while the offer is open, so nobody
+  learns the nonce from the API.
+- The offer is claimed before the slow part of accepting, so a second scanner gets a clear "already taken".
+- Offers live in the server's memory: a restart drops them. That is fine for a face-to-face swap that takes a minute.
+  Finished offers are kept for two hours.
+
+### The transaction
+
+Built by `server/src/swap.js`:
+
+- **Fee payer:** the taker pays the network fee, any missing receiving token account, and the SOL amount if SOL is
+  what they give.
+- **Compute budget:** we always set our own. Without one, Phantom adds its own while signing, which changes the
+  transaction and breaks the other signature.
+- **Receipt memo:** a memo records both sides and their CoinGecko prices at that moment, for example
+  `TapSwap 31GF8pn4: 1000000 demo-BONK ($1.88) for 6 demo-USDC ($5.99). Prices: CoinGecko`. The memo is the costly
+  part, about 32,000 compute units for 86 characters; the budget allows for it.
+- **Checks before anyone signs:** balances on both sides, then a simulation of the whole transaction.
+- **Tokens:** classic SPL and Token-2022, and SOL as either side (a plain SOL transfer). Token-2022 tokens with a
+  transfer fee (the receiver would get less than shown), a transfer hook (runs its own program on every transfer) or
+  non-transferable are refused.
+- **Amounts** travel as whole-token strings and are converted to base units exactly, without floating point.
+
+### Wallet rules for two signers
+
+Learned from testing Fake Wallet, Phantom and Solflare on devnet:
+
+- The first signer's wallet may change the priority fee (Solflare does). The server accepts the signed transaction
+  only when nothing but the compute-budget instructions changed and the priority fee stays under 100,000 lamports.
+- The second signer signs the transaction exactly as the first wallet returned it. Its wallet left the fee alone on a
+  transaction that already carried a signature, so the first signature stays valid.
+
+### The phone checks the transaction too
+
+Before the wallet signs, the app reads the transaction the server built (`mobile/src/utils/swapCheck`) and refuses it
+unless it does exactly what the screen shows:
+
+- the taker pays the fee;
+- only these programs appear: compute budget, Token and Token-2022, associated token account, System (SOL transfers),
+  and Memo; a created token account is paid by the taker and owned by one of the two;
+- there is exactly one transfer from maker to taker of the "give" amount and one from taker to maker of the "get"
+  amount, and no other transfer.
+
+Limit: a token transfer goes to the receiver's token account, whose address needs a curve check to derive. The check
+trusts the server for that address and verifies the owner, mint and amount.
+
+It reads instruction bytes one at a time (little-endian), because on Hermes `buf.subarray()` returns a bare
+`Uint8Array` without Buffer's read methods.
+
+### Demo counterparty
+
+So anyone can try a swap with one phone and no second person, the server's demo wallet keeps standing offers (devnet
+only):
+
+- `GET /demo/offers` lists them, at fair amounts from CoinGecko prices: 100 demo-SKR for demo-USDC, 10,000,000
+  demo-BONK for demo-USDC, and 5 demo-USDC for demo-SKR.
+- `POST /demo/offers/:id/take { taker, getAmount }`: `getAmount` is what the taker saw listed, and may differ from the
+  current fair amount by up to 3% (prices move between list and take). The server makes the offer from the demo
+  wallet, the taker joins it, and the server signs as maker at once, so the taker goes straight to step 4. An expired
+  demo transaction is rebuilt and signed again by the server.
+
+## Prices, price band, savings line and safety card
+
+### CoinGecko
+
+`server/src/coingecko.js` is the only place that holds the API key; the app gets all market data through the server.
+Every response is cached per endpoint (prices and trades 30 s, pools 2 min, candles 5 min, token info and holders
+10 min, search 1 h), and identical calls in flight are shared, so many phones looking at the same token cost one
+CoinGecko call. Every market response carries an `attribution` field, and every screen with CoinGecko data shows the
+CoinGecko credit linking to coingecko.com, per CoinGecko's attribution guide.
+
+- Coin-level data (tokens with a CoinGecko coin page): USD and IDR price by coin id.
+- Onchain (GeckoTerminal) data by mint address: price for any token with a pool, including long-tail tokens with no
+  coin page; token info with security fields; top holders; pools; candles; trades.
+- IDR per USD comes from CoinGecko's USDC price in both currencies.
+
+### Featured tokens and devnet demo tokens
+
+`server/src/tokens.js` lists the tokens the app suggests first; SKR leads the picker. Mainnet mints are what
+CoinGecko prices. A devnet token has no price of its own, so each featured token has a devnet demo token that borrows
+the mainnet token's price: demo-SKR, demo-USDC and demo-BONK. SOL is native on both clusters.
+
+Wallets show the demo tokens at $0 with an "unverified" badge: they are our own devnet mints, with no market. The app
+prices them as the mainnet tokens they stand for.
+
+### Price band
+
+Compares the two sides of an offer at CoinGecko prices (`GET /market/quote`, amounts in whole tokens):
+
+- within 3%: green;
+- 3 to 10%: yellow, and the taker confirms;
+- over 10%: red, and the taker types the amount again.
+
+The confirmation applies only when the price is against the taker.
+
+### Savings line
+
+What the same trade would cost on the deepest trusted pool of the token: the taker compares with buying it there, the
+maker with selling it there. The model is a constant-product pool holding the pool's liquidity (both sides together)
+with a 0.25% fee. Real pools (concentrated liquidity) differ, so the app says "about". Savings are shown in cents.
+
+### Safety card
+
+Turns CoinGecko onchain data for the token the viewer receives into green, yellow or red, plus the reasons. The
+thresholds are ours and meant to be tuned after testing.
+
+| Check            | Green           | Yellow                                 | Red                        |
+| ---------------- | --------------- | -------------------------------------- | -------------------------- |
+| Honeypot flag    |                 |                                        | flagged                    |
+| Mint authority   | none            | unknown                                | active (unlisted tokens)   |
+| Freeze authority | none            | unknown                                | active (unlisted tokens)   |
+| Top 10 holders   | 50% or less     | unknown, or over 50% for listed tokens | over 50% (unlisted tokens) |
+| Pool liquidity   | $10,000 or more | less, or no trusted pool               |                            |
+| Oldest pool      | 7 days or more  | younger, or unknown                    |                            |
+
+- **Trusted pools:** only pools paired with SOL, USDC or USDT count for liquidity and pool age. A pool against an
+  unknown token can report any "liquidity" it likes (its price is made up too), so it would make a scam look safe.
+  Before this rule, USDC showed $51 billion of liquidity.
+- **Listed tokens:** a token with its own CoinGecko coin page that CoinGecko marks as verified. Stablecoins and
+  project tokens (USDC, SKR) keep a mint or freeze authority on purpose, so for a listed token an active authority is
+  a blue note ("The issuer can freeze this token (normal for stablecoins)") instead of red. Unlisted tokens keep the
+  strict rule.
+
+## Server
+
+### Setup
+
+```sh
+cd server
+npm install
+cp .env.example .env      # then fill it in
+npm run demo-wallet       # creates the demo wallet; add `-- airdrop` for 1 devnet SOL from the faucet
+npm run demo-tokens       # creates the demo mints and tops up the demo wallet's stock
+npm run dev
+```
+
+| Variable             |                                                                                                                                                                       |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `COINGECKO_API_KEY`  | CoinGecko Pro API key. Only the server holds it.                                                                                                                      |
+| `RPC_URL`            | Devnet RPC. A Helius devnet URL, or the rate-limited public `https://api.devnet.solana.com`. Devnet-only routes (demo offers) are on when this URL contains "devnet". |
+| `DEMO_WALLET_SECRET` | The demo wallet's secret key, written by `npm run demo-wallet`.                                                                                                       |
+| `PORT`               | Defaults to 8787. Hosts such as Railway set it.                                                                                                                       |
+| `NODE_ENV`           | `production` turns off the temporary signing-test routes.                                                                                                             |
+
+`server/railway.json` holds the start command and the `/health` check for Railway.
+
+### Scripts
+
+- `npm run check:coingecko`: checks that every CoinGecko call the app relies on works with the key, for SKR and two
+  more tokens.
+- `npm run demo-wallet`: creates the demo wallet if missing and shows its devnet balance.
+- `npm run demo-tokens`: creates missing demo mints and tops the demo wallet up to its stock (100,000 demo-SKR,
+  10,000 demo-USDC, 1,000,000,000 demo-BONK). `npm run demo-tokens -- send <address> ...` also mints a starter pack
+  (1,000 demo-SKR, 100 demo-USDC, 10,000,000 demo-BONK) to each address. The demo wallet is the mint authority and
+  pays all fees; there is no freeze authority, so it can mint more but never lock anyone's tokens. Decimals match the
+  mainnet mints (6, 6 and 5). Mint addresses are saved to `src/devnet-tokens.json`, which is committed: they are
+  public, and the server reads them.
+- `npm run test-swap` (with the server running): an end-to-end test on devnet through the HTTP API. A throwaway wallet
+  gets 0.02 devnet SOL and 1,000,000 demo-BONK, then (1) makes an offer that the demo wallet takes, person to person,
+  and (2) takes a standing demo offer twice: the first creates its token account, the second finds every account in
+  place.
+
+### API
+
+| Route                                                                  |                                                                                                                             |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `GET /health`                                                          | `{ ok: true }`                                                                                                              |
+| `GET /market/featured`                                                 | Featured tokens (SKR first) with USD and IDR price and 24h change.                                                          |
+| `GET /market/prices?mints=a,b,c`                                       | USD and IDR price per mint; devnet demo mints are priced as their mainnet token.                                            |
+| `GET /market/search`                                                   | Token search.                                                                                                               |
+| `GET /market/tokens/:mint`                                             | Token header, price, safety card and trusted pools, in one call. The first pool is the one for the 24h chart and trades.    |
+| `GET /market/tokens/:mint/holders`                                     | Top holders.                                                                                                                |
+| `GET /market/pools/:pool/ohlcv`                                        | Candles, oldest first.                                                                                                      |
+| `GET /market/pools/:pool/trades`                                       | Recent trades.                                                                                                              |
+| `GET /market/quote?give=<mint>&giveAmount=1000&get=<mint>&getAmount=8` | Price band and savings line.                                                                                                |
+| `GET /wallet/:address/balances`                                        | SOL and every token with a balance, SOL first, for the "you give" picker.                                                   |
+| `POST /offers`                                                         | `{ maker, give: { mint, amount }, get: { mint, amount } }`                                                                  |
+| `GET /offers/qr?text=...`                                              | Scanned QR text to `{ id, nonce }`, so the app doesn't need to know the format.                                             |
+| `GET /offers/:id`                                                      | With a key, that side's view; otherwise the scanner's view (needs `?nonce=`).                                               |
+| `POST /offers/:id/accept`                                              | `{ nonce, taker }`                                                                                                          |
+| `POST /offers/:id/maker-signature`                                     | `{ transaction }`: as the maker's wallet returned it.                                                                       |
+| `POST /offers/:id/taker-signature`                                     | `{ signature }` from signAndSend, or `{ transaction }` from signTransactions.                                               |
+| `POST /offers/:id/refresh`                                             | `{ reopen? }`                                                                                                               |
+| `POST /offers/:id/cancel`                                              |                                                                                                                             |
+| `GET /demo/offers`, `POST /demo/offers/:id/take`                       | Demo counterparty (devnet only).                                                                                            |
+| `POST /dev/signing-test`, `POST /dev/signing-test/:id/finish`          | Temporary signing test (devnet, not in production). Its error texts are matched by the app's `utils/errors`. To be removed. |
+
+## Mobile app
+
+### Screens
+
+- **Connect:** shown while no wallet is connected. The native "Connect with Seeker" button from Seeker Connect opens
+  any Mobile Wallet Adapter wallet. React Native cannot measure that button, so it gets an explicit height (56).
+- **Tabs: Home and Profile.** The swap actions live on Home (Make offer, Scan offer, Demo swap), so a separate Swap
+  tab would only repeat them. The swap screens open above the tabs, and a finished swap cannot be swiped back into
+  the screen that made it.
+- **Home:** the wallet's tokens with CoinGecko prices (USD or IDR) and 24h change, and the total. It reloads on every
+  visit (so a finished swap shows at once) and every 30 s while open. The 24h change comes with the featured list,
+  matched to a holding by mint or devnet mint.
+- **Make offer:** "You give" lists what the wallet holds; "You get" lists the featured tokens (their demo tokens on
+  devnet), then anything else the wallet holds. The price band and savings line update a moment after typing stops.
+- **Show offer (maker):** shows the QR code with a countdown, follows the offer on the server, and asks the maker to
+  sign once a taker joins. Leaving the screen while the offer is live (back button, gesture or Android back) asks
+  first, then cancels the offer.
+- **Scan offer:** a full-screen QR scanner, with the live camera or a photo from the gallery. A code that is not a
+  TapSwap Coin offer shows an error and the scanner keeps going.
+- **Review offer (taker):** the price band, savings line and safety card for what the taker receives. Steps: review,
+  joining, waiting for the maker, signing, sending, then Receipt; retry when the wallet was closed or sending failed,
+  and "maker must refresh" when the swap expired.
+- **Demo offers:** the demo counterparty's standing offers.
+- **Receipt:** on both phones after a filled swap. The values are the CoinGecko prices the server wrote into the memo.
+- **Profile:** the connected wallet and the app settings (language, currency). There is no account apart from the
+  wallet, so "log out" is disconnecting it.
+- **WebView:** an in-app browser for the links the app shows (Solana Explorer), so the user stays in the app. Back
+  goes back inside the page first. Refresh is a header button, because pull-to-refresh works only on iOS in
+  react-native-webview.
+
+The app is in English and Indonesian. English is the default, also on phones set to Indonesian; Indonesian can be
+chosen in Profile, and the choice is saved.
+
+### Wallet
+
+The user's own wallet, reached through Mobile Wallet Adapter via Seeker Connect (`mobile/src/utils/wallet`, taken from
+the Solana Mobile `expo-kit-minimal` template). The key never leaves the wallet app (on a Seeker: Seed Vault), and the
+app stores nothing secret. The server builds every transaction; the app only asks the wallet to sign:
+
+- maker: `signTransactions` signs without sending, because the taker still has to sign;
+- taker (and demo swaps): `signAndSendTransactions` adds the second signature and sends.
+
+Transactions travel between the app and the server as base64 strings. On launch the app restores an earlier
+connection without opening the wallet.
+
+**Keeping the app awake:** while the wallet app is open on top, Android freezes TapSwap Coin about 10 seconds after it
+goes to the background, and the wallet's answer then waits until the user switches back. So every call that opens the
+wallet runs a foreground service (`mobile/modules/wallet-keep-alive`), started while the app is still in front.
+Nested or parallel calls share one service, stopped when the last one settles. Its notification is low priority, and
+without the notification permission it is not shown at all; the service still runs. On Android 14+ the service stops
+itself when its short-service time runs out, or Android would treat it as an ANR. If Android doesn't allow starting it,
+the wallet request still works and may only wait longer. On iOS, or before the native app is rebuilt, these calls do
+nothing.
+
+### UI notes
+
+- The app draws edge to edge, behind Android's navigation bar. Inside the tabs the tab bar already sits above it;
+  other screens leave room for it at the bottom. Because the window no longer shrinks for the keyboard, bottom sheets
+  pad for it themselves.
+- `ScreenTemplate`: with `onBack`, the back button and title form a fixed header; without it (tab screens) the title
+  is a large heading that scrolls with the page. The focused input scrolls above the keyboard, with room below it for
+  hints and errors. Its content padding must be one flat object, because the keyboard-aware scroll view reads
+  `paddingBottom` from it to add the keyboard height.
+- `StyleSheet.absoluteFillObject` is gone in React Native 0.88: spreading it gives nothing. Use explicit absolute
+  positioning.
+- Bottom sheets: a thin top border plus an upward `boxShadow`, because Android's `elevation` barely shows on a top
+  edge. `BottomSheetModal` does not handle Android back, so while a sheet is open, Back closes only the sheet.
+- `LoadingScreen` is a Modal (its own window), because react-native-screens draws screens as native views above any
+  plain sibling, so an absolute overlay would end up underneath them. Back does not dismiss it.
+- `DialogModal` replaces `Alert.alert`: button 1 is the main action, button 2 an optional second action, then Close.
+  `button1Loading` shows a spinner and keeps the dialog open until the work is done.
+- The native splash stays up until fonts and language are loaded, and the JS splash continues it (same mark on the
+  same green).
+- `App.js` hides one harmless warning: @gorhom/bottom-sheet passes hook dependency arrays that Reanimated 4 ignores
+  on native. Every other warning still shows.
+- Sizes scale from an iPhone 11 width (375).
+
+### Build
+
+- `npm run android:setup:<staging|prod>` generates the native project for one flavor; switching flavor regenerates it
+  from scratch, because the package name changes. Gradle daemons are stopped first, since they keep files in
+  `android/` open on Windows. `npm run android` builds and runs it, `npm start` starts Metro for an installed build
+  (`npm start -- --clear` after adding new folders), and `npm run android:release` builds a release APK into `dist/`,
+  with the JS bundle built in. The release APK is signed with the debug keystore: fine for demo phones, not for the
+  Play Store. The server address comes from `src/Environment.js`, or `EXPO_PUBLIC_API_URL` in `.env.local`.
+- `plugins/withCmakeVersion.js` pins CMake for every native part of the Android build. CMake 3.22.1 ships ninja 1.10,
+  which cannot open paths over 260 characters on Windows, and react-native-gesture-handler and
+  react-native-reanimated have longer object paths. CMake 3.31 ships ninja 1.12, which honours Windows long paths
+  (`LongPathsEnabled = 1`). Install that version once: Android Studio > SDK Manager > SDK Tools > CMake.
+- `plugins/withWindowBackground.js` gives the app window the splash green. Android 12+ removes the system splash about
+  5 s after launch, and a debug JS bundle can take longer to arrive from Metro, so the empty window showed black in
+  between.
+- `npm run icons` renders the app icons and splash image from `src/assets/app-icons/logo-mark.js`: the mark is a coin
+  with two arrows circling it, one over the top and one under the bottom, for two people swapping. The same shapes
+  draw the in-app `Logo`. Output: full icons, Android adaptive foreground (inside the 66dp safe zone) and background,
+  the Android 13 themed icon (alpha channel only), the splash mark and the web favicon.
 
 ## Testing with Fake Wallet
 
@@ -52,12 +372,13 @@ Good to know:
 - **Devnet SOL** for fees: copy the address on the Home screen and request SOL from the
   [Solana faucet](https://faucet.solana.com).
 - Fake Wallet approves requests without a real key. It is for testing only.
+- **Fake Wallet only simulates sending.** The server sends the taker's transaction itself, so swaps still complete.
 
 ## Two devices: swapping with yourself
 
 Each device's Fake Wallet has its own keypair, so a phone and the emulator act as two different people. One makes the
 offer and shows the QR code, the other scans it. For the emulator to scan with the laptop webcam, set its back camera
-to *Webcam0* in the Android Studio Device Manager (Edit device, Advanced settings).
+to _Webcam0_ in the Android Studio Device Manager (Edit device, Advanced settings).
 
 Both devices need to reach the server (`npm run dev` in `server/`, port 8787). The emulator reaches it at
 `10.0.2.2:8787`, the default. A real phone cannot use that address. Either:

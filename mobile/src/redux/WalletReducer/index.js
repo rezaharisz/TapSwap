@@ -12,10 +12,6 @@ import api, { explorerTxUrl } from '../../api';
 import { showError } from '../../utils/errors';
 import { setAccount, setAvailability, setIsConnecting, setIsHydrated, clearWallet } from './slice';
 
-// The account is the user's own wallet (Mobile Wallet Adapter via Seeker Connect, see utils/wallet).
-// Nothing secret is stored by the app: the wallet keeps the key and the connection.
-
-/** On launch: restore an earlier connection without opening the wallet. */
 export const hydrateWallet = createAsyncThunk('wallet/hydrate', async (_, { dispatch }) => {
   try {
     const [account, availability] = await Promise.all([
@@ -55,7 +51,6 @@ export const disconnect = createAsyncThunk('wallet/disconnect', async (_, { disp
   }
 });
 
-/** Signing test (staging only, temporary). sentBy 'server' means the wallet signed but did not send. */
 export const runSigningTest = createAsyncThunk('wallet/signingTest', async (role, { getState, rejectWithValue }) => {
   const { address } = getState().wallet.account;
   try {

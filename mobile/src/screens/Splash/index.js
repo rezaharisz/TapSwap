@@ -8,7 +8,6 @@ import { Gap } from '../../components/atoms/Gap';
 import { Logo } from '../../components/atoms/Logo';
 import styles from './styles';
 
-// Shown while the profile loads; continues the native splash (same mark on the same green).
 const SplashScreen = () => {
   const { t } = useTranslation();
   return (

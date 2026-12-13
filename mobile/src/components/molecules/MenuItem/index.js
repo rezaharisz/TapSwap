@@ -6,9 +6,6 @@ import variable from '../../../styles/variable';
 import { Metrics } from '../../../styles/metrics';
 import styles from './styles';
 
-// One row in a settings-style list: icon, title, optional subtitle, chevron.
-//   tone: 'default' | 'warning' (orange icon, e.g. account not protected) | 'danger' (red title)
-//   chevron: show the ">" for rows that open a page; off for direct actions (sign out, remove).
 const MenuItem = ({ icon: Icon, title, subtitle, onPress, tone = 'default', chevron = true, last = false }) => {
   const iconColor =
     tone === 'danger' ? variable.color.warning : tone === 'warning' ? variable.color.orange : variable.color.primary;

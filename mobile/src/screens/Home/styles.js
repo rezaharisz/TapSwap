@@ -8,10 +8,8 @@ export default StyleSheet.create({
     borderRadius: Metrics.radius.lg,
     padding: Metrics.padding.outer,
   },
-  walletTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+  loading: {
+    marginVertical: Metrics.spacing.lg,
   },
   addressRow: {
     flexDirection: 'row',

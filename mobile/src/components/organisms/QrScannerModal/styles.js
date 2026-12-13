@@ -20,7 +20,7 @@ export default StyleSheet.create({
     backgroundColor: variable.color.dark,
   },
   camera: {
-    ...StyleSheet.absoluteFill, // absoluteFillObject no longer exists in RN 0.88
+    ...StyleSheet.absoluteFill,
   },
   topBar: {
     flexDirection: 'row',

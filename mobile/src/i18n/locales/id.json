@@ -7,7 +7,25 @@
     "confirm": "Konfirmasi",
     "search": "Cari",
     "noResults": "Tidak ada hasil",
-    "close": "Tutup"
+    "close": "Tutup",
+    "home": "Beranda",
+    "profile": "Profil"
+  },
+  "profile": {
+    "wallet": "Dompet",
+    "walletName": "Dompet",
+    "address": "Alamat",
+    "network": "Jaringan",
+    "solBalance": "Saldo SOL (untuk biaya jaringan)",
+    "copyAddress": "Salin alamat",
+    "openExplorer": "Lihat di Solana Explorer",
+    "settings": "Pengaturan",
+    "language": "Bahasa",
+    "currency": "Mata uang",
+    "disconnect": "Putuskan dompet",
+    "disconnectHint": "Kamu bisa menghubungkan lagi kapan saja.",
+    "disconnectConfirm": "Putuskan dompet ini?",
+    "disconnectDesc": "Tokenmu tetap di dompetmu. TapSwap Coin hanya melupakan koneksinya."
   },
   "connect": {
     "point1": "Pindai QR atau tempelkan ponsel untuk bertukar dengan orang di depanmu.",
@@ -30,6 +48,9 @@
     "scanOffer": "Pindai tawaran",
     "demoSwap": "Coba tukar demo",
     "tokens": "Token",
+    "yourTokens": "Tokenmu",
+    "noTokens": "Belum ada token",
+    "noTokensDesc": "Coba tukar demo, atau minta seseorang mengirimimu token di devnet.",
     "pricesUnavailable": "Harga tidak tersedia",
     "pullToRetry": "Tarik ke bawah untuk mencoba lagi."
   },
@@ -57,6 +78,138 @@
     "noQrInImage": "Tidak ada kode QR di foto ini.",
     "cameraBlocked": "Akses kamera dimatikan. Izinkan di pengaturan ponsel, atau pilih foto dari galeri."
   },
+  "offer": {
+    "youGive": "Kamu beri",
+    "youGet": "Kamu dapat",
+    "youPay": "Kamu bayar",
+    "worth": "≈ {{value}}",
+    "noPrice": "tanpa harga",
+    "demoCounterparty": "Lawan tukar demo",
+    "notAnOffer": "Ini bukan tawaran TapSwap Coin.",
+    "networkFee": "Biaya jaringan (dibayar oleh yang memindai)",
+    "fee": "{{sol}} SOL",
+    "feeWithAccount": "{{sol}} SOL, termasuk akun token baru",
+    "checkFailed": "Transaksi ini tidak sesuai dengan yang ditampilkan, jadi tidak ditandatangani.",
+    "otherPerson": "Pihak lain"
+  },
+  "make": {
+    "title": "Buat tawaran",
+    "chooseGive": "Pilih yang kamu beri",
+    "chooseGet": "Pilih yang kamu mau",
+    "pickToken": "Pilih token",
+    "amount": "Jumlah",
+    "balance": "Kamu punya {{amount}}",
+    "max": "Maks",
+    "fair": "Jumlah wajar",
+    "notEnough": "Kamu hanya punya {{amount}} {{symbol}}.",
+    "sameToken": "Pilih dua token yang berbeda.",
+    "showQr": "Tampilkan kode QR",
+    "noTokens": "Belum ada token di dompet ini."
+  },
+  "show": {
+    "title": "Tawaranmu",
+    "scanMe": "Minta pihak lain memindai kode ini di TapSwap Coin.",
+    "openFor": "Terbuka selama {{time}}",
+    "takerJoined": "{{address}} ingin mengambil tawaran ini",
+    "sign": "Tanda tangani penukaran",
+    "signHint": "Dompetmu menandatangani, tapi tidak ada yang berpindah sampai pihak lain juga menandatangani.",
+    "signWithin": "Tanda tangani dalam {{time}}",
+    "waitingTaker": "Sudah ditandatangani. Menunggu {{address}} menandatangani dan mengirim…",
+    "sending": "Mengirim ke devnet…",
+    "needsRefresh": "Waktu penukaran habis sebelum kalian berdua menandatangani.",
+    "refresh": "Buat ulang",
+    "newQr": "Kode QR baru",
+    "cancel": "Batalkan tawaran",
+    "cancelConfirm": "Batalkan tawaran ini?",
+    "cancelDesc": "Kode QR tidak akan berlaku lagi.",
+    "keep": "Simpan",
+    "cancelled": "Tawaran dibatalkan",
+    "expired": "Tawaran ini kedaluwarsa. Buat yang baru."
+  },
+  "review": {
+    "title": "Periksa tawaran",
+    "from": "Dari {{address}}",
+    "sign": "Terima dan tanda tangani",
+    "joining": "Bergabung ke tawaran…",
+    "waitingMaker": "Menunggu pihak lain menandatangani…",
+    "signing": "Konfirmasi di dompetmu…",
+    "sending": "Mengirim ke devnet…",
+    "retry": "Tanda tangani dan kirim lagi",
+    "refresh": "Buat ulang",
+    "makerMustRefresh": "Waktu penukaran habis. Minta pihak lain menekan Buat ulang.",
+    "confirmYellow": "Saya menerima harga {{pct}} lebih buruk dari harga CoinGecko.",
+    "confirmRed": "Harga ini {{pct}} lebih buruk dari harga CoinGecko. Untuk lanjut, ketik jumlah yang kamu bayar ({{amount}}).",
+    "typeAmount": "Jumlah yang kamu bayar",
+    "cancelled": "Pihak lain membatalkan tawaran ini."
+  },
+  "band": {
+    "green": "Harga wajar",
+    "yellow": "{{pct}} dari harga pasar",
+    "red": "{{pct}} dari harga pasar",
+    "unknown": "Tidak ada harga pasar untuk salah satu token",
+    "favoursYou": "menguntungkanmu",
+    "favoursThem": "menguntungkan mereka",
+    "basis": "Dibandingkan dengan harga CoinGecko saat ini."
+  },
+  "savings": {
+    "buy": "Membeli ini di pool akan menghabiskan sekitar {{pool}}. Di sini kamu bayar {{here}}.",
+    "sell": "Menjual ini di pool akan menghasilkan sekitar {{pool}}. Di sini kamu dapat {{here}}.",
+    "saved": "Sekitar {{amount}} lebih baik dari pool.",
+    "poolTooSmall": "Pool token ini terlalu kecil untuk membeli sebanyak ini sekaligus.",
+    "noPool": "Tidak ada pool SOL atau USDC untuk token ini.",
+    "basis": "Perkiraan dari pool terdalam di CoinGecko: {{pool}}, likuiditas {{liquidity}}."
+  },
+  "safety": {
+    "title": "Cek keamanan: {{symbol}}",
+    "green": "Terlihat aman",
+    "yellow": "Hati-hati",
+    "red": "Berisiko",
+    "listed": "Terverifikasi di CoinGecko",
+    "unavailable": "Data keamanan sedang tidak tersedia.",
+    "honeypot": "Ditandai sebagai honeypot: kamu mungkin tidak bisa menjualnya",
+    "mintAuthorityOn": "Masih ada yang bisa mencetak lebih banyak",
+    "mintAuthorityOff": "Tidak ada yang bisa mencetak lebih banyak",
+    "mintAuthorityUnknown": "Tidak diketahui apakah bisa dicetak lagi",
+    "freezeAuthorityOn": "Ada yang bisa membekukan token pemegang",
+    "freezeAuthorityOff": "Tidak ada yang bisa membekukannya",
+    "freezeAuthorityUnknown": "Tidak diketahui apakah bisa dibekukan",
+    "mintAuthorityIssuer": "Penerbit bisa mencetak lebih banyak (wajar untuk stablecoin dan token proyek)",
+    "freezeAuthorityIssuer": "Penerbit bisa membekukan token ini (wajar untuk stablecoin)",
+    "top10": "10 pemegang teratas memiliki {{pct}}",
+    "top10Unknown": "Data pemegang tidak tersedia",
+    "liquidity": "Likuiditas pool {{amount}}",
+    "noLiquidity": "Tidak ada pool SOL, USDC, atau USDT",
+    "poolAge": "Pool tertua berumur {{days}} hari",
+    "poolAgeUnknown": "Umur pool tidak diketahui"
+  },
+  "receipt": {
+    "title": "Penukaran selesai",
+    "gave": "Kamu beri",
+    "got": "Kamu dapat",
+    "with": "Dengan",
+    "transaction": "Transaksi",
+    "viewExplorer": "Lihat di Solana Explorer",
+    "valueAtSwap": "Nilai saat penukaran, dari CoinGecko",
+    "done": "Selesai"
+  },
+  "demo": {
+    "title": "Tukar demo",
+    "intro": "Tukar dengan lawan tukar demo kami di devnet. Ia langsung menandatangani, jadi kamu bisa mencoba seluruh penukaran dengan satu ponsel.",
+    "gives": "Memberimu",
+    "wants": "Untuk",
+    "empty": "Belum ada tawaran demo",
+    "emptyDesc": "Harga mungkin tidak tersedia. Tarik ke bawah untuk mencoba lagi."
+  },
+  "offerError": {
+    "used": "Tawaran ini sudah dipakai.",
+    "outdated": "Kode QR ini sudah tidak berlaku. Minta yang baru.",
+    "taken": "Orang lain sedang mengambil tawaran ini.",
+    "notFound": "Tawaran tidak ditemukan. Mungkin sudah kedaluwarsa.",
+    "own": "Ini tawaranmu sendiri.",
+    "priceMoved": "Harga sudah berubah. Muat ulang tawaran demo.",
+    "expired": "Waktu penukaran habis. Buat ulang.",
+    "walletChanged": "Dompet mengubah penukaran saat menandatangani. Coba lagi."
+  },
   "appMessage": {
     "errorTitle": "Terjadi kesalahan",
     "errorDesc": "Silakan coba lagi.",
@@ -68,5 +221,11 @@
     "invalidToken": "Ini bukan alamat token yang valid.",
     "timeout": "Server tidak merespons. Coba lagi.",
     "network": "Tidak bisa menghubungi server. Periksa internetmu."
+  },
+  "web": {
+    "solana": "Solana Explorer",
+    "failed": "Halaman tidak bisa dimuat. Periksa internet lalu coba lagi.",
+    "retry": "Coba lagi",
+    "refresh": "Muat ulang"
   }
 }

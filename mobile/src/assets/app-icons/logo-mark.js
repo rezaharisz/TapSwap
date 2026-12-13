@@ -1,8 +1,5 @@
-// TapSwap Coin mark, drawn in a 1024 x 1024 box: a coin in the middle with two arrows circling it,
-// one over the top and one under the bottom: two people swapping, both sides at once.
-// Shared by scripts/generate-icons.js (PNG app icons) and components/atoms/Logo (in-app SVG).
-const C = 512; // center
-const R = 330; // radius of the arrows' path
+const C = 512;
+const R = 330;
 const ARROW_LENGTH = 120;
 const ARROW_HALF_WIDTH = 100;
 
@@ -13,12 +10,10 @@ const point = deg => {
 const round = n => Math.round(n * 10) / 10;
 const pt = ([x, y]) => `${round(x)} ${round(y)}`;
 
-// One arrow: a clockwise arc from startDeg to endDeg (degrees, counter-clockwise from 3 o'clock),
-// ending in a triangular head that points along the circle.
 const arrow = (startDeg, endDeg) => {
   const end = point(endDeg);
   const a = (endDeg * Math.PI) / 180;
-  const dir = [Math.sin(a), Math.cos(a)]; // clockwise tangent at the end point (screen coordinates)
+  const dir = [Math.sin(a), Math.cos(a)];
   const normal = [dir[1], -dir[0]];
   const tip = [end[0] + dir[0] * ARROW_LENGTH, end[1] + dir[1] * ARROW_LENGTH];
   const left = [end[0] + normal[0] * ARROW_HALF_WIDTH, end[1] + normal[1] * ARROW_HALF_WIDTH];
@@ -43,6 +38,5 @@ module.exports = {
   arrows: [arrow(160, 22), arrow(340, 202)],
   arrowWidth: 84,
   coin: { r: 150, ringR: 104, ringWidth: 22 },
-  // Extent of the drawing (arrow heads included), for cropping the in-app logo.
   extent: { x: 110, y: 110, size: 804 },
 };

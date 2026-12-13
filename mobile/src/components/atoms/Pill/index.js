@@ -9,14 +9,12 @@ const TONES = {
   info: [variable.color.blueSoft, variable.color.blue],
   warn: [variable.color.orangeSoft, variable.color.orange],
   muted: [variable.color.gray6, variable.color.gray15],
-  done: [variable.color.primary, variable.color.light], // solid: final state
-  // Safety card and price band levels (utils/constants level)
+  done: [variable.color.primary, variable.color.light],
   green: [variable.color.levelGreenSoft, variable.color.levelGreen],
   yellow: [variable.color.levelYellowSoft, variable.color.levelYellow],
   red: [variable.color.levelRedSoft, variable.color.levelRed],
 };
 
-// Small status label. `color` overrides the tone.
 const Pill = ({ label, tone = 'ok', color }) => {
   const [bg, fg] = color ? [variable.color.gray6, color] : TONES[tone];
   return (

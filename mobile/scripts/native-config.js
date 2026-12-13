@@ -1,5 +1,3 @@
-// Which flavor (staging | prod) each native project was generated for, saved in .native-config.json
-// by setup-native.js and read by run-native.js and start-metro.js.
 const fs = require('fs');
 const path = require('path');
 
@@ -27,7 +25,6 @@ function requireSetup(config, platform) {
   return selection;
 }
 
-/** Environment for Expo commands: APP_ENV selects the flavor in app.config.js. */
 function expoEnv(env) {
   return { ...process.env, APP_ENV: env, EXPO_PUBLIC_APP_ENV: env, EXPO_NO_GIT_STATUS: '1' };
 }

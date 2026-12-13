@@ -11,7 +11,6 @@ class WalletKeepAliveModule : Module() {
     override fun definition() = ModuleDefinition {
         Name("WalletKeepAlive")
 
-        /** Call while the app is still in front, right before opening the wallet. */
         Function("start") { title: String, channelName: String ->
             val context = context() ?: return@Function false
             val intent = Intent(context, WalletKeepAliveService::class.java)
@@ -21,7 +20,6 @@ class WalletKeepAliveModule : Module() {
                 ContextCompat.startForegroundService(context, intent)
                 true
             } catch (e: Exception) {
-                // e.g. not allowed from the background: the wallet request still works, it may only wait longer.
                 Log.w(TAG, "Could not start the keep-alive service", e)
                 false
             }

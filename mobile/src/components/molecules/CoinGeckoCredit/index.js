@@ -5,8 +5,6 @@ import labelStyles from '../../../styles/label-styles';
 import constants from '../../../utils/constants';
 import styles from './styles';
 
-// CoinGecko attribution (draft ground rule): shown on every screen that shows CoinGecko data,
-// linking to coingecko.com, per the CoinGecko attribution guide.
 const CoinGeckoCredit = ({ align = 'center' }) => {
   const { t } = useTranslation();
   return (

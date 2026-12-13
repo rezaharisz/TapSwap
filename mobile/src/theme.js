@@ -1,4 +1,3 @@
-// TapSwap Coin brand: colors merged on top of styles/variable.js.
 export default {
   color: {
     primary: '#4B32C3',
