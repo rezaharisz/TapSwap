@@ -1,10 +1,9 @@
 export default {
   // How the app names itself in the wallet's connect and sign screens.
-  // TODO: point uri at the hosted server or project page once it exists (.example is a reserved TLD).
   dappIdentity: Object.freeze({
     name: 'TapSwap Coin',
-    uri: 'https://tapswapcoin.example.com',
-    icon: 'favicon.png',
+    uri: 'https://tapswap-server-production.up.railway.app',
+    icon: 'icon.png',
   }),
 
   // Offer QR / NFC payload (draft 5.2): ts:1:<offerId>:<nonce>

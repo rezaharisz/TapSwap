@@ -275,6 +275,9 @@ app stores nothing secret. The server builds every transaction; the app only ask
 Transactions travel between the app and the server as base64 strings. On launch the app restores an earlier
 connection without opening the wallet.
 
+The app introduces itself to the wallet with its name, the hosted server's URL and `icon.png`, which the wallet loads
+from that URL (`dappIdentity` in `mobile/src/utils/constants`).
+
 **Keeping the app awake:** while the wallet app is open on top, Android freezes TapSwap Coin about 10 seconds after it
 goes to the background, and the wallet's answer then waits until the user switches back. So every call that opens the
 wallet runs a foreground service (`mobile/modules/wallet-keep-alive`), started while the app is still in front.
@@ -325,7 +328,8 @@ nothing.
 - `npm run icons` renders the app icons and splash image from `src/assets/app-icons/logo-mark.js`: the mark is a coin
   with two arrows circling it, one over the top and one under the bottom, for two people swapping. The same shapes
   draw the in-app `Logo`. Output: full icons, Android adaptive foreground (inside the 66dp safe zone) and background,
-  the Android 13 themed icon (alpha channel only), the splash mark and the web favicon.
+  the Android 13 themed icon (alpha channel only), the splash mark and the web favicon. It also writes
+  `server/public/icon.png` (256 px), which the server serves at `/icon.png` for the wallet's connect screen.
 
 ## Testing with Fake Wallet
 

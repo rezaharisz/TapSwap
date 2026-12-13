@@ -49,13 +49,20 @@ const files = {
 
 const SIZES = { 'favicon.png': 64 };
 
-fs.mkdirSync(OUT, { recursive: true });
-for (const [name, source] of Object.entries(files)) {
+const SERVER_OUT = path.join(__dirname, '..', '..', 'server', 'public');
+const serverFiles = { 'icon.png': files['favicon.png'] };
+const SERVER_SIZES = { 'icon.png': 256 };
+
+const render = (dir, name, source, size) => {
   const resvg = new Resvg(source, {
-    fitTo: { mode: 'width', value: SIZES[name] ?? S },
+    fitTo: { mode: 'width', value: size },
     font: { fontFiles: [FONT], loadSystemFonts: false, defaultFontFamily: 'Poppins' },
   });
-  fs.writeFileSync(path.join(OUT, name), resvg.render().asPng());
-  console.log(`  ${name}`);
-}
-console.log(`Icons written to ${path.relative(process.cwd(), OUT)}`);
+  fs.writeFileSync(path.join(dir, name), resvg.render().asPng());
+  console.log(`  ${path.relative(process.cwd(), path.join(dir, name))}`);
+};
+
+fs.mkdirSync(OUT, { recursive: true });
+for (const [name, source] of Object.entries(files)) render(OUT, name, source, SIZES[name] ?? S);
+fs.mkdirSync(SERVER_OUT, { recursive: true });
+for (const [name, source] of Object.entries(serverFiles)) render(SERVER_OUT, name, source, SERVER_SIZES[name]);

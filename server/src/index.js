@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { readFileSync } from 'node:fs';
 import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
@@ -46,6 +47,9 @@ const mintList = raw => {
 const market = (c, data) => c.json({ ...data, attribution: ATTRIBUTION });
 
 app.get('/health', c => c.json({ ok: true }));
+
+const ICON = readFileSync(new URL('../public/icon.png', import.meta.url));
+app.get('/icon.png', c => c.body(ICON, 200, { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' }));
 
 app.get('/market/featured', async c => {
   const prices = await cg.simplePrices(FEATURED_TOKENS.map(t => t.coinId));
