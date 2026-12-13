@@ -78,7 +78,6 @@ export const useHomeScreen = () => {
 
   const [scanning, setScanning] = useState(false);
   const onMakeOffer = useCallback(() => navigation.navigate(Routes.MakeOfferScreen), [navigation]);
-  const onDemoSwap = useCallback(() => navigation.navigate(Routes.DemoOffersScreen), [navigation]);
 
   const onScanned = useCallback(
     async text => {
@@ -88,7 +87,7 @@ export const useHomeScreen = () => {
         const offer = await api.offer(code.offerId, { nonce: code.nonce });
         if (offer.maker === account.address) return t('offerError.own');
         setScanning(false);
-        navigation.navigate(Routes.ReviewOfferScreen, { source: 'qr', id: code.offerId, nonce: code.nonce, offer });
+        navigation.navigate(Routes.ReviewOfferScreen, { id: code.offerId, nonce: code.nonce, offer });
         return null;
       } catch (e) {
         return errorMessage(e);
@@ -109,7 +108,6 @@ export const useHomeScreen = () => {
     onToggleCurrency,
     onMakeOffer,
     onScanOffer: () => setScanning(true),
-    onDemoSwap,
     scanning,
     onCloseScanner: () => setScanning(false),
     onScanned,

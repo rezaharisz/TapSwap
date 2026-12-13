@@ -17,7 +17,7 @@ const Button = ({
   iconName, // Lucide component, e.g. iconName={ScanLine}
   iconSize = Metrics.icon.sm,
   iconColor,
-  iconPosition = 'left', // 'left' | 'right'
+  iconPosition = 'left', // 'left' | 'right' | 'top'
   variant = 'filled', // 'filled' | 'light' | 'bordered'
   isActive = true,
   showSpinner = false,
@@ -54,6 +54,7 @@ const Button = ({
       style={({ pressed }) => [
         styles.base,
         styles[size],
+        iconPosition === 'top' && styles.top,
         variantStyle,
         pressed && { opacity: variable.buttonOpacity },
         wrapperStyle,
@@ -62,6 +63,12 @@ const Button = ({
       disabled={disabled}>
       {showSpinner ? (
         <ActivityIndicator color={resolvedIconColor} />
+      ) : iconPosition === 'top' ? (
+        <>
+          {icon}
+          {icon && <Gap height={Metrics.spacing.xs} />}
+          {label}
+        </>
       ) : iconPosition === 'right' ? (
         <>
           {label}

@@ -94,8 +94,8 @@ It reads instruction bytes one at a time (little-endian), because on Hermes `buf
 
 ### Demo counterparty
 
-So anyone can try a swap with one phone and no second person, the server's demo wallet keeps standing offers (devnet
-only):
+The server's demo wallet keeps standing offers on devnet, used by `npm run test-swap` to test the server end to end
+without a second wallet. The app does not use them.
 
 - `GET /demo/offers` lists them, at fair amounts from CoinGecko prices: 100 demo-SKR for demo-USDC, 10,000,000
   demo-BONK for demo-USDC, and 5 demo-USDC for demo-SKR.
@@ -112,7 +112,7 @@ only):
 Every response is cached per endpoint (prices and trades 30 s, pools 2 min, candles 5 min, token info and holders
 10 min, search 1 h), and identical calls in flight are shared, so many phones looking at the same token cost one
 CoinGecko call. Every market response carries an `attribution` field, and every screen with CoinGecko data shows the
-CoinGecko credit linking to coingecko.com, per CoinGecko's attribution guide.
+CoinGecko credit, which opens coingecko.com in the in-app browser, per CoinGecko's attribution guide.
 
 - Coin-level data (tokens with a CoinGecko coin page): USD and IDR price by coin id.
 - Onchain (GeckoTerminal) data by mint address: price for any token with a pool, including long-tail tokens with no
@@ -185,7 +185,6 @@ npm run dev
 | `RPC_URL`            | Devnet RPC. A Helius devnet URL, or the rate-limited public `https://api.devnet.solana.com`. Devnet-only routes (demo offers) are on when this URL contains "devnet". |
 | `DEMO_WALLET_SECRET` | The demo wallet's secret key, written by `npm run demo-wallet`.                                                                                                       |
 | `PORT`               | Defaults to 8787. Hosts such as Railway set it.                                                                                                                       |
-| `NODE_ENV`           | `production` turns off the temporary signing-test routes.                                                                                                             |
 
 `server/railway.json` holds the start command and the `/health` check for Railway.
 
@@ -228,7 +227,6 @@ npm run dev
 | `POST /offers/:id/refresh`                                             | `{ reopen? }`                                                                                                               |
 | `POST /offers/:id/cancel`                                              |                                                                                                                             |
 | `GET /demo/offers`, `POST /demo/offers/:id/take`                       | Demo counterparty (devnet only).                                                                                            |
-| `POST /dev/signing-test`, `POST /dev/signing-test/:id/finish`          | Temporary signing test (devnet, not in production). Its error texts are matched by the app's `utils/errors`. To be removed. |
 
 ## Mobile app
 
@@ -236,8 +234,8 @@ npm run dev
 
 - **Connect:** shown while no wallet is connected. The native "Connect with Seeker" button from Seeker Connect opens
   any Mobile Wallet Adapter wallet. React Native cannot measure that button, so it gets an explicit height (56).
-- **Tabs: Home and Profile.** The swap actions live on Home (Make offer, Scan offer, Demo swap), so a separate Swap
-  tab would only repeat them. The swap screens open above the tabs, and a finished swap cannot be swiped back into
+- **Tabs: Home and Settings.** The swap actions live on Home (Make offer, Scan offer), so a separate Swap tab would
+  only repeat them. The swap screens open above the tabs, and a finished swap cannot be swiped back into
   the screen that made it.
 - **Home:** the wallet's tokens with CoinGecko prices (USD or IDR) and 24h change, and the total. It reloads on every
   visit (so a finished swap shows at once) and every 30 s while open. The 24h change comes with the featured list,
@@ -252,16 +250,17 @@ npm run dev
 - **Review offer (taker):** the price band, savings line and safety card for what the taker receives. Steps: review,
   joining, waiting for the maker, signing, sending, then Receipt; retry when the wallet was closed or sending failed,
   and "maker must refresh" when the swap expired.
-- **Demo offers:** the demo counterparty's standing offers.
 - **Receipt:** on both phones after a filled swap. The values are the CoinGecko prices the server wrote into the memo.
-- **Profile:** the connected wallet and the app settings (language, currency). There is no account apart from the
-  wallet, so "log out" is disconnecting it.
-- **WebView:** an in-app browser for the links the app shows (Solana Explorer), so the user stays in the app. Back
+- **Settings:** a wallet card (name, network, SOL for fees, full address with copy), a link to the wallet on Solana
+  Explorer, Preferences (language and currency, each picked in a bottom sheet), and Disconnect. There is no account
+  apart from the wallet, so "log out" is disconnecting it, after a confirmation.
+- **WebView:** an in-app browser for the links the app shows (Solana Explorer, CoinGecko), so the user stays in the
+  app. It is also available before a wallet is connected, for the CoinGecko credit on Connect. Back
   goes back inside the page first. Refresh is a header button, because pull-to-refresh works only on iOS in
   react-native-webview.
 
 The app is in English and Indonesian. English is the default, also on phones set to Indonesian; Indonesian can be
-chosen in Profile, and the choice is saved.
+chosen in Settings, and the choice is saved.
 
 ### Wallet
 
@@ -270,7 +269,7 @@ the Solana Mobile `expo-kit-minimal` template). The key never leaves the wallet 
 app stores nothing secret. The server builds every transaction; the app only asks the wallet to sign:
 
 - maker: `signTransactions` signs without sending, because the taker still has to sign;
-- taker (and demo swaps): `signAndSendTransactions` adds the second signature and sends.
+- taker: `signAndSendTransactions` adds the second signature and sends.
 
 Transactions travel between the app and the server as base64 strings. On launch the app restores an earlier
 connection without opening the wallet.

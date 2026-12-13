@@ -1,9 +1,9 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useTranslation } from 'react-i18next';
-import { Home, UserRound } from 'lucide-react-native';
+import { Home, Settings } from 'lucide-react-native';
 import HomeScreen from '../screens/Home';
-import ProfileScreen from '../screens/Profile';
+import SettingsScreen from '../screens/Settings';
 import { Routes, noHeader } from './config/routes';
 import variable from '../styles/variable';
 import { Metrics } from '../styles/metrics';
@@ -13,7 +13,7 @@ const Tab = createBottomTabNavigator();
 
 const TABS = [
   { name: Routes.HomeScreen, component: HomeScreen, icon: Home, label: 'common.home' },
-  { name: Routes.ProfileScreen, component: ProfileScreen, icon: UserRound, label: 'common.profile' },
+  { name: Routes.SettingsScreen, component: SettingsScreen, icon: Settings, label: 'common.settings' },
 ];
 
 const BottomTabNavigator = () => {

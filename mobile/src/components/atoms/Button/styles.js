@@ -14,6 +14,11 @@ export default StyleSheet.create({
   tiny: { paddingVertical: Metrics.spacing.xs },
   small: { paddingVertical: Metrics.paddingVertical.inner },
   normal: { paddingVertical: Metrics.paddingVertical.outer },
+  top: {
+    flexDirection: 'column',
+    paddingHorizontal: Metrics.spacing.sm,
+    borderRadius: Metrics.radius.lg,
+  },
   bordered: {
     borderWidth: 1,
     borderColor: variable.color.primary,

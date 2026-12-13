@@ -9,19 +9,20 @@
     "noResults": "No results",
     "close": "Close",
     "home": "Home",
-    "profile": "Profile"
+    "settings": "Settings"
   },
-  "profile": {
+  "settings": {
     "wallet": "Wallet",
-    "walletName": "Wallet",
-    "address": "Address",
-    "network": "Network",
-    "solBalance": "SOL balance (pays network fees)",
+    "preferences": "Preferences",
+    "solForFees": "{{sol}} SOL for network fees",
     "copyAddress": "Copy address",
     "openExplorer": "View on Solana Explorer",
-    "settings": "Settings",
     "language": "Language",
     "currency": "Currency",
+    "chooseLanguage": "Choose language",
+    "chooseCurrency": "Choose currency",
+    "usd": "US dollar",
+    "idr": "Indonesian rupiah",
     "disconnect": "Disconnect wallet",
     "disconnectHint": "You can connect again at any time.",
     "disconnectConfirm": "Disconnect this wallet?",
@@ -46,7 +47,6 @@
     "disconnect": "Disconnect wallet",
     "makeOffer": "Make offer",
     "scanOffer": "Scan offer",
-    "demoSwap": "Try a demo swap",
     "tokens": "Tokens",
     "yourTokens": "Your tokens",
     "noTokens": "No tokens yet",
@@ -56,17 +56,6 @@
   },
   "market": {
     "dataBy": "Price data by"
-  },
-  "signingTest": {
-    "title": "Signing test (staging only)",
-    "maker": "Maker: sign",
-    "taker": "Taker: sign & send",
-    "makerOk": "Maker signing works",
-    "takerOk": "Taker sign & send works",
-    "takerOkServerSent": "Taker signing works (the wallet did not send, so the server did)",
-    "noSolUser": "Your wallet has no devnet SOL for the fee. Copy your address from Home and get some at faucet.solana.com.",
-    "noSolDemo": "The demo wallet has no devnet SOL for the fee. Fund it at faucet.solana.com (npm run demo-wallet shows its address).",
-    "notLanded": "The transaction never reached devnet. Check that the wallet is set to devnet."
   },
   "scan": {
     "cameraNeeded": "Allow the camera to scan QR codes.",
@@ -84,7 +73,6 @@
     "youPay": "You pay",
     "worth": "≈ {{value}}",
     "noPrice": "no price",
-    "demoCounterparty": "Demo counterparty",
     "notAnOffer": "This is not a TapSwap Coin offer.",
     "networkFee": "Network fee (paid by the person who scans)",
     "fee": "{{sol}} SOL",
@@ -192,21 +180,12 @@
     "valueAtSwap": "Value at the time of the swap, from CoinGecko",
     "done": "Done"
   },
-  "demo": {
-    "title": "Demo swap",
-    "intro": "Swap with our demo counterparty on devnet. It signs straight away, so you can try the whole swap on one phone.",
-    "gives": "Gives you",
-    "wants": "For",
-    "empty": "No demo offers right now",
-    "emptyDesc": "Prices may be unavailable. Pull down to try again."
-  },
   "offerError": {
     "used": "This offer has already been used.",
     "outdated": "This QR code is out of date. Ask for a new one.",
     "taken": "Someone else is already taking this offer.",
     "notFound": "Offer not found. It may have expired.",
     "own": "This is your own offer.",
-    "priceMoved": "The price has moved. Reload the demo offers.",
     "expired": "The swap ran out of time. Build it again.",
     "walletChanged": "The wallet changed the swap while signing. Try again."
   },

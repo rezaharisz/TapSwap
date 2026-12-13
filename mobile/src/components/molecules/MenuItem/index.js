@@ -6,7 +6,7 @@ import variable from '../../../styles/variable';
 import { Metrics } from '../../../styles/metrics';
 import styles from './styles';
 
-const MenuItem = ({ icon: Icon, title, subtitle, onPress, tone = 'default', chevron = true, last = false }) => {
+const MenuItem = ({ icon: Icon, title, subtitle, value, onPress, tone = 'default', chevron = true, last = false }) => {
   const iconColor =
     tone === 'danger' ? variable.color.warning : tone === 'warning' ? variable.color.orange : variable.color.primary;
   const iconBg =
@@ -26,6 +26,7 @@ const MenuItem = ({ icon: Icon, title, subtitle, onPress, tone = 'default', chev
         <Text style={tone === 'danger' ? labelStyles.normalWarningLabel600 : labelStyles.normalDarkLabel600}>{title}</Text>
         {subtitle ? <Text style={labelStyles.smallGray15Label400}>{subtitle}</Text> : null}
       </View>
+      {value ? <Text style={labelStyles.smallGray15Label500}>{value}</Text> : null}
       {chevron ? <ChevronRight size={Metrics.icon.md} color={variable.color.hint} /> : null}
     </Pressable>
   );

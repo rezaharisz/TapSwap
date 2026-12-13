@@ -1,7 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Copy, PlusCircle, ScanLine, Sparkles, Wallet } from 'lucide-react-native';
+import { Copy, PlusCircle, ScanLine, Wallet } from 'lucide-react-native';
 import { ScreenTemplate } from '../../components/templates';
 import { Button, Chip, Gap } from '../../components/atoms';
 import { CoinGeckoCredit, EmptyState, TokenRow } from '../../components/molecules';
@@ -32,12 +32,10 @@ const HomeScreen = () => {
 
       <Gap height={Metrics.spacing.md} />
       <View style={styles.actions}>
-        <Button title={t('home.makeOffer')} iconName={PlusCircle} onPress={h.onMakeOffer} wrapperStyle={styles.action} />
+        <Button title={t('home.makeOffer')} iconName={PlusCircle} iconSize={Metrics.icon.lg} iconPosition="top" onPress={h.onMakeOffer} wrapperStyle={styles.action} />
         <Gap width={Metrics.spacing.sm} />
-        <Button title={t('home.scanOffer')} iconName={ScanLine} variant="light" onPress={h.onScanOffer} wrapperStyle={styles.action} />
+        <Button title={t('home.scanOffer')} iconName={ScanLine} iconSize={Metrics.icon.lg} iconPosition="top" variant="light" onPress={h.onScanOffer} wrapperStyle={styles.action} />
       </View>
-      <Gap height={Metrics.spacing.sm} />
-      <Button title={t('home.demoSwap')} iconName={Sparkles} variant="bordered" size="small" onPress={h.onDemoSwap} />
 
       <Gap height={Metrics.spacing.lg} />
       <View style={styles.sectionHeader}>

@@ -23,7 +23,7 @@ const ReceiptScreen = () => {
   const got = maker ? offer.get : offer.give;
   const gaveUsd = maker ? offer.receipt?.giveUsd : offer.receipt?.getUsd;
   const gotUsd = maker ? offer.receipt?.getUsd : offer.receipt?.giveUsd;
-  const other = maker ? shortAddress(offer.taker) : offer.demo ? t('offer.demoCounterparty') : shortAddress(offer.maker);
+  const other = maker ? shortAddress(offer.taker) : shortAddress(offer.maker);
   const worth = usd => (usd != null ? t('offer.worth', { value: formatUsd(usd) }) : null);
 
   return (

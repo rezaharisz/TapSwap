@@ -10,7 +10,6 @@ import { walletBalances } from './swap.js';
 import { pricesFor } from './prices.js';
 import { FEATURED_TOKENS, priceMintOf } from './tokens.js';
 import { isDevnet } from './solana.js';
-import { finishSigningTest, startSigningTest } from './signingTest.js';
 import * as offers from './offers.js';
 
 const port = Number(process.env.PORT ?? 8787);
@@ -150,19 +149,6 @@ app.post('/offers/:id/cancel', c => c.json(offers.cancelOffer(c.req.param('id'),
 if (isDevnet()) {
   app.get('/demo/offers', async c => c.json({ offers: await offers.listDemoOffers() }));
   app.post('/demo/offers/:id/take', async c => c.json(await offers.takeDemoOffer(c.req.param('id'), await body(c))));
-}
-
-if (isDevnet() && process.env.NODE_ENV !== 'production') {
-  app.post('/dev/signing-test', async c => c.json(await startSigningTest(await c.req.json())));
-  app.post('/dev/signing-test/:id/finish', async c => {
-    const id = c.req.param('id');
-    try {
-      return c.json(await finishSigningTest(id, await c.req.json()));
-    } catch (e) {
-      console.log(`[signing test ${id}] FAILED: ${e.message}`);
-      throw e;
-    }
-  });
 }
 
 serve({ fetch: app.fetch, port }, info => console.log(`TapSwap server on http://localhost:${info.port}`));

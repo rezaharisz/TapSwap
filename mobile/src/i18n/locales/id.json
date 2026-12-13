@@ -9,19 +9,20 @@
     "noResults": "Tidak ada hasil",
     "close": "Tutup",
     "home": "Beranda",
-    "profile": "Profil"
+    "settings": "Pengaturan"
   },
-  "profile": {
+  "settings": {
     "wallet": "Dompet",
-    "walletName": "Dompet",
-    "address": "Alamat",
-    "network": "Jaringan",
-    "solBalance": "Saldo SOL (untuk biaya jaringan)",
+    "preferences": "Preferensi",
+    "solForFees": "{{sol}} SOL untuk biaya jaringan",
     "copyAddress": "Salin alamat",
     "openExplorer": "Lihat di Solana Explorer",
-    "settings": "Pengaturan",
     "language": "Bahasa",
     "currency": "Mata uang",
+    "chooseLanguage": "Pilih bahasa",
+    "chooseCurrency": "Pilih mata uang",
+    "usd": "Dolar AS",
+    "idr": "Rupiah",
     "disconnect": "Putuskan dompet",
     "disconnectHint": "Kamu bisa menghubungkan lagi kapan saja.",
     "disconnectConfirm": "Putuskan dompet ini?",
@@ -46,7 +47,6 @@
     "disconnect": "Putuskan dompet",
     "makeOffer": "Buat tawaran",
     "scanOffer": "Pindai tawaran",
-    "demoSwap": "Coba tukar demo",
     "tokens": "Token",
     "yourTokens": "Tokenmu",
     "noTokens": "Belum ada token",
@@ -56,17 +56,6 @@
   },
   "market": {
     "dataBy": "Data harga dari"
-  },
-  "signingTest": {
-    "title": "Tes tanda tangan (khusus staging)",
-    "maker": "Maker: tanda tangan",
-    "taker": "Taker: tanda tangan & kirim",
-    "makerOk": "Tanda tangan maker berhasil",
-    "takerOk": "Tanda tangan & kirim taker berhasil",
-    "takerOkServerSent": "Tanda tangan taker berhasil (dompet tidak mengirim, jadi server yang mengirim)",
-    "noSolUser": "Dompetmu tidak punya SOL devnet untuk biaya. Salin alamatmu dari Beranda dan ambil SOL di faucet.solana.com.",
-    "noSolDemo": "Dompet demo tidak punya SOL devnet untuk biaya. Isi di faucet.solana.com (npm run demo-wallet menampilkan alamatnya).",
-    "notLanded": "Transaksi tidak pernah sampai ke devnet. Pastikan dompet memakai devnet."
   },
   "scan": {
     "cameraNeeded": "Izinkan kamera untuk memindai kode QR.",
@@ -84,7 +73,6 @@
     "youPay": "Kamu bayar",
     "worth": "≈ {{value}}",
     "noPrice": "tanpa harga",
-    "demoCounterparty": "Lawan tukar demo",
     "notAnOffer": "Ini bukan tawaran TapSwap Coin.",
     "networkFee": "Biaya jaringan (dibayar oleh yang memindai)",
     "fee": "{{sol}} SOL",
@@ -192,21 +180,12 @@
     "valueAtSwap": "Nilai saat penukaran, dari CoinGecko",
     "done": "Selesai"
   },
-  "demo": {
-    "title": "Tukar demo",
-    "intro": "Tukar dengan lawan tukar demo kami di devnet. Ia langsung menandatangani, jadi kamu bisa mencoba seluruh penukaran dengan satu ponsel.",
-    "gives": "Memberimu",
-    "wants": "Untuk",
-    "empty": "Belum ada tawaran demo",
-    "emptyDesc": "Harga mungkin tidak tersedia. Tarik ke bawah untuk mencoba lagi."
-  },
   "offerError": {
     "used": "Tawaran ini sudah dipakai.",
     "outdated": "Kode QR ini sudah tidak berlaku. Minta yang baru.",
     "taken": "Orang lain sedang mengambil tawaran ini.",
     "notFound": "Tawaran tidak ditemukan. Mungkin sudah kedaluwarsa.",
     "own": "Ini tawaranmu sendiri.",
-    "priceMoved": "Harga sudah berubah. Muat ulang tawaran demo.",
     "expired": "Waktu penukaran habis. Buat ulang.",
     "walletChanged": "Dompet mengubah penukaran saat menandatangani. Coba lagi."
   },

@@ -8,7 +8,6 @@ import MakeOfferScreen from '../screens/MakeOffer';
 import ShowOfferScreen from '../screens/ShowOffer';
 import ReviewOfferScreen from '../screens/ReviewOffer';
 import ReceiptScreen from '../screens/Receipt';
-import DemoOffersScreen from '../screens/DemoOffers';
 import WebViewScreen from '../screens/WebView';
 import { Routes, noHeader } from './config/routes';
 
@@ -23,7 +22,10 @@ const RootNavigator = () => {
       {!isHydrated ? (
         <Stack.Screen name={Routes.SplashScreen} component={SplashScreen} />
       ) : !isConnected ? (
-        <Stack.Screen name={Routes.ConnectScreen} component={ConnectScreen} />
+        <>
+          <Stack.Screen name={Routes.ConnectScreen} component={ConnectScreen} />
+          <Stack.Screen name={Routes.WebViewScreen} component={WebViewScreen} />
+        </>
       ) : (
         <>
           <Stack.Screen name={Routes.MainTabs} component={BottomTabNavigator} />
@@ -31,7 +33,6 @@ const RootNavigator = () => {
           <Stack.Screen name={Routes.ShowOfferScreen} component={ShowOfferScreen} />
           <Stack.Screen name={Routes.ReviewOfferScreen} component={ReviewOfferScreen} />
           <Stack.Screen name={Routes.ReceiptScreen} component={ReceiptScreen} options={{ gestureEnabled: false }} />
-          <Stack.Screen name={Routes.DemoOffersScreen} component={DemoOffersScreen} />
           <Stack.Screen name={Routes.WebViewScreen} component={WebViewScreen} />
         </>
       )}

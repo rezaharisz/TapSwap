@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { PenLine, RotateCcw, Square, SquareCheck } from 'lucide-react-native';
 import { ScreenTemplate } from '../../components/templates';
-import { Button, Gap, Pill, TextField } from '../../components/atoms';
+import { Button, Gap, TextField } from '../../components/atoms';
 import { CoinGeckoCredit, InfoRow, OfferSides, PriceBandCard, SafetyCard } from '../../components/molecules';
 import { useReviewOfferScreen } from '../../hooks/offer/useReviewOfferScreen';
 import labelStyles from '../../styles/label-styles';
@@ -36,11 +36,7 @@ const ReviewOfferScreen = () => {
 
   return (
     <ScreenTemplate title={t('review.title')} onBack={s.onBack} footer={footer}>
-      {s.demo ? (
-        <Pill tone="info" label={t('offer.demoCounterparty')} />
-      ) : (
-        <Text style={labelStyles.smallGray15Label400}>{t('review.from', { address: shortAddress(shown.maker) })}</Text>
-      )}
+      <Text style={labelStyles.smallGray15Label400}>{t('review.from', { address: shortAddress(shown.maker) })}</Text>
       <Gap height={Metrics.spacing.sm} />
       <OfferSides
         rows={[

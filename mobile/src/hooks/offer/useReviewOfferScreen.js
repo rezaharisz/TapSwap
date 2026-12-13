@@ -18,7 +18,7 @@ export const useReviewOfferScreen = () => {
   const { params } = useRoute();
   const { t } = useTranslation();
   const me = useSelector(state => state.wallet.account.address);
-  const shown = params.source === 'demo' ? params.demo : params.offer;
+  const shown = params.offer;
 
   const [quote, setQuote] = useState(null);
   const [quoteLoading, setQuoteLoading] = useState(true);
@@ -55,8 +55,7 @@ export const useReviewOfferScreen = () => {
     while (alive.current && latest.status !== 'awaiting_taker') {
       if (latest.status === 'cancelled' || latest.status === 'expired') throw new Error(t('review.cancelled'));
       if (latest.status === 'needs_refresh') {
-        if (latest.demo) latest = await api.refreshOffer(latest.id, keyRef.current);
-        else setStep('makerMustRefresh');
+        setStep('makerMustRefresh');
       } else {
         setStep('waitingMaker');
       }
@@ -99,10 +98,7 @@ export const useReviewOfferScreen = () => {
     setStep('joining');
     let joined;
     try {
-      joined =
-        params.source === 'demo'
-          ? await api.takeDemoOffer(shown.id, { taker: me, getAmount: shown.get.amount })
-          : await api.acceptOffer(shown.id, { nonce: params.nonce, taker: me });
+      joined = await api.acceptOffer(shown.id, { nonce: params.nonce, taker: me });
     } catch (e) {
       showError(e);
       setStep('review');
@@ -130,7 +126,6 @@ export const useReviewOfferScreen = () => {
 
   return {
     shown,
-    demo: params.source === 'demo',
     quote,
     quoteLoading,
     token,

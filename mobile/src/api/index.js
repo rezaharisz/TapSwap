@@ -43,9 +43,4 @@ export default {
     client.post(`/offers/${id}/taker-signature`, { signature }, { headers: offerHeaders(key), timeout: 120000 }),
   refreshOffer: (id, key, reopen = false) => client.post(`/offers/${id}/refresh`, { reopen }, { headers: offerHeaders(key) }),
   cancelOffer: (id, key) => client.post(`/offers/${id}/cancel`, {}, { headers: offerHeaders(key) }),
-  demoOffers: () => client.get('/demo/offers'),
-  takeDemoOffer: (id, body) => client.post(`/demo/offers/${id}/take`, body),
-
-  startSigningTest: (wallet, role) => client.post('/dev/signing-test', { wallet, role }),
-  finishSigningTest: (id, body) => client.post(`/dev/signing-test/${id}/finish`, body, { timeout: 120000 }),
 };
