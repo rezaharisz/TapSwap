@@ -11,6 +11,7 @@ export const Routes = Object.freeze({
   ShowOfferScreen: 'ShowOfferScreen',
   ReviewOfferScreen: 'ReviewOfferScreen',
   ReceiptScreen: 'ReceiptScreen',
+  DemoOffersScreen: 'DemoOffersScreen',
 
   WebViewScreen: 'WebViewScreen',
 

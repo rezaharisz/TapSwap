@@ -66,7 +66,19 @@
     "demoTokensSent": "Token demo diterima",
     "demoTokensSol": "Plus {{sol}} SOL untuk biaya jaringan.",
     "demoTokensAlready": "Dompet ini sudah mendapat token demo hari ini.",
-    "demoTokensOut": "Token demo hari ini sudah habis. Coba lagi besok."
+    "demoTokensOut": "Token demo hari ini sudah habis. Coba lagi besok.",
+    "demoTrader": "Latihan tukar",
+    "demoTraderDesc": "Tidak ada ponsel kedua? Tukar dengan pedagang demo"
+  },
+  "demo": {
+    "title": "Latihan tukar",
+    "trader": "Pedagang demo",
+    "intro": "Pedagang demo adalah dompet devnet yang dijalankan server TapSwap Coin. Ia langsung menandatangani sisinya, jadi kamu bisa mencoba seluruh penukaran dengan satu ponsel: tinjau, tanda tangani di dompetmu, tanda terima.",
+    "youGet": "Kamu dapat",
+    "youPay": "Kamu bayar",
+    "realSwap": "Penukaran sungguhan terjadi antara dua ponsel: satu membuat tawaran dan menampilkan kode QR, yang lain memindainya.",
+    "empty": "Belum ada tawaran demo",
+    "emptyDesc": "Harga mungkin tidak tersedia. Tarik ke bawah untuk mencoba lagi."
   },
   "market": {
     "dataBy": "Data harga dari"
@@ -218,7 +230,8 @@
     "own": "Ini tawaranmu sendiri.",
     "expired": "Waktu penukaran habis. Buat ulang.",
     "walletChanged": "Dompet mengubah penukaran saat menandatangani. Coba lagi.",
-    "offerExpired": "Tawaran ini sudah kedaluwarsa. Minta QR baru."
+    "offerExpired": "Tawaran ini sudah kedaluwarsa. Minta QR baru.",
+    "priceMoved": "Harga sudah berubah. Kembali dan pilih tawarannya lagi."
   },
   "appMessage": {
     "errorTitle": "Terjadi kesalahan",

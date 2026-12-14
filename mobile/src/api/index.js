@@ -35,6 +35,8 @@ export default {
   walletBalances: address => client.get(`/wallet/${address}/balances`),
   walletHistory: address => client.get(`/wallet/${address}/history`),
   starterPack: address => client.post('/demo/starter-pack', { address }, { timeout: 60000 }),
+  demoOffers: () => client.get('/demo/offers'),
+  takeDemoOffer: (id, body) => client.post(`/demo/offers/${id}/take`, body),
 
   createOffer: body => client.post('/offers', body),
   offer: (id, { key, nonce } = {}) =>

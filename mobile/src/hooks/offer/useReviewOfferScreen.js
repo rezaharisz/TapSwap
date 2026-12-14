@@ -20,6 +20,7 @@ export const useReviewOfferScreen = () => {
   const { params } = useRoute();
   const { t } = useTranslation();
   const me = useSelector(state => state.wallet.account.address);
+  const demo = params.source === 'demo';
   const shown = params.offer;
 
   const [quote, setQuote] = useState(null);
@@ -48,7 +49,7 @@ export const useReviewOfferScreen = () => {
   }, [shown]);
 
   useEffect(() => {
-    if (step !== 'review') return undefined;
+    if (demo || step !== 'review') return undefined;
     const watch = setInterval(async () => {
       try {
         await api.offer(shown.id, { nonce: params.nonce });
@@ -59,7 +60,7 @@ export const useReviewOfferScreen = () => {
       }
     }, WATCH_MS);
     return () => clearInterval(watch);
-  }, [params.nonce, shown.id, step]);
+  }, [demo, params.nonce, shown.id, step]);
 
   const band = quote?.band;
   const against = band?.favours === 'maker';
@@ -71,6 +72,12 @@ export const useReviewOfferScreen = () => {
     let latest = current;
     while (alive.current && latest.status !== 'awaiting_taker') {
       if (latest.status === 'cancelled' || latest.status === 'expired') throw closedError(t(latest.status === 'cancelled' ? 'review.cancelled' : 'offerError.offerExpired'));
+      if (latest.demo && latest.status === 'needs_refresh') {
+        setStep('joining');
+        latest = await api.refreshOffer(latest.id, keyRef.current);
+        setOffer(latest);
+        continue;
+      }
       if (latest.status === 'needs_refresh') {
         setStep('makerMustRefresh');
       } else {
@@ -120,9 +127,11 @@ export const useReviewOfferScreen = () => {
     setStep('joining');
     let joined;
     try {
-      joined = await api.acceptOffer(shown.id, { nonce: params.nonce, taker: me });
+      joined = demo
+        ? await api.takeDemoOffer(shown.id, { taker: me, getAmount: shown.get.amount })
+        : await api.acceptOffer(shown.id, { nonce: params.nonce, taker: me });
     } catch (e) {
-      if (e.status === 404 || e.status === 410) {
+      if (!demo && (e.status === 404 || e.status === 410)) {
         setClosedReason(errorMessage(e));
         setStep('closed');
         return;
@@ -139,7 +148,7 @@ export const useReviewOfferScreen = () => {
       return;
     }
     await signAndSend(joined);
-  }, [me, params, shown, signAndSend, t]);
+  }, [demo, me, params, shown, signAndSend, t]);
 
   const onRetry = useCallback(async () => {
     try {
@@ -153,6 +162,7 @@ export const useReviewOfferScreen = () => {
 
   return {
     shown,
+    demo,
     quote,
     quoteLoading,
     token,

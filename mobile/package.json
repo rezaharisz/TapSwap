@@ -25,6 +25,8 @@
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.5",
     "i18next": "^27.2.9",
+    "jest": "~30.5.2",
+    "jest-expo": "~58.0.16",
     "lucide-react-native": "^1.81.0",
     "react": "19.3.0",
     "react-i18next": "^18.0.3",
@@ -58,6 +60,10 @@
     "ios": "node scripts/run-native.js ios",
     "clean:android": "node scripts/clean-android.js",
     "icons": "node scripts/generate-icons.js",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "test": "jest"
+  },
+  "jest": {
+    "preset": "jest-expo"
   }
 }

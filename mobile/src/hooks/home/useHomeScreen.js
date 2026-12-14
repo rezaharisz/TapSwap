@@ -128,6 +128,7 @@ export const useHomeScreen = () => {
 
   const [scanning, setScanning] = useState(false);
   const onMakeOffer = useCallback(() => navigation.navigate(Routes.MakeOfferScreen), [navigation]);
+  const onDemoTrader = useCallback(() => navigation.navigate(Routes.DemoOffersScreen), [navigation]);
 
   const onScanned = useCallback(
     async text => {
@@ -149,6 +150,8 @@ export const useHomeScreen = () => {
   return {
     demoPrices: devnet,
     showDemoTokens: devnet && !hasDemoTokens,
+    showDemoTrader: devnet && tokens != null && hasDemoTokens,
+    onDemoTrader,
     claiming,
     onGetDemoTokens,
     account,

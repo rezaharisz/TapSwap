@@ -8,6 +8,7 @@ import MakeOfferScreen from '../screens/MakeOffer';
 import ShowOfferScreen from '../screens/ShowOffer';
 import ReviewOfferScreen from '../screens/ReviewOffer';
 import ReceiptScreen from '../screens/Receipt';
+import DemoOffersScreen from '../screens/DemoOffers';
 import WebViewScreen from '../screens/WebView';
 import { Routes, noHeader } from './config/routes';
 
@@ -33,6 +34,7 @@ const RootNavigator = () => {
           <Stack.Screen name={Routes.ShowOfferScreen} component={ShowOfferScreen} />
           <Stack.Screen name={Routes.ReviewOfferScreen} component={ReviewOfferScreen} />
           <Stack.Screen name={Routes.ReceiptScreen} component={ReceiptScreen} options={({ route }) => ({ gestureEnabled: Boolean(route.params?.history) })} />
+          <Stack.Screen name={Routes.DemoOffersScreen} component={DemoOffersScreen} />
           <Stack.Screen name={Routes.WebViewScreen} component={WebViewScreen} />
         </>
       )}
