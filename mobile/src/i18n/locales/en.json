@@ -66,7 +66,19 @@
     "demoTokensSent": "Demo tokens received",
     "demoTokensSol": "Plus {{sol}} SOL for network fees.",
     "demoTokensAlready": "This wallet already got demo tokens today.",
-    "demoTokensOut": "No demo tokens left for today. Try again tomorrow."
+    "demoTokensOut": "No demo tokens left for today. Try again tomorrow.",
+    "demoTrader": "Practice swap",
+    "demoTraderDesc": "No second phone? Swap with the demo trader"
+  },
+  "demo": {
+    "title": "Practice swap",
+    "trader": "Demo trader",
+    "intro": "The demo trader is a devnet wallet run by the TapSwap Coin server. It signs its side at once, so you can try a whole swap on one phone: review, sign in your wallet, receipt.",
+    "youGet": "You get",
+    "youPay": "You pay",
+    "realSwap": "A real swap is between two phones: one makes the offer and shows the QR code, the other scans it.",
+    "empty": "No demo offers right now",
+    "emptyDesc": "Prices may be unavailable. Pull down to try again."
   },
   "market": {
     "dataBy": "Price data by"
@@ -218,7 +230,8 @@
     "own": "This is your own offer.",
     "expired": "The swap ran out of time. Build it again.",
     "walletChanged": "The wallet changed the swap while signing. Try again.",
-    "offerExpired": "This offer has expired. Ask for a new QR."
+    "offerExpired": "This offer has expired. Ask for a new QR.",
+    "priceMoved": "The price has moved. Go back and pick the offer again."
   },
   "appMessage": {
     "errorTitle": "Something went wrong",

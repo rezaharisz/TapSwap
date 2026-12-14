@@ -4,7 +4,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { CircleCheck, ExternalLink } from 'lucide-react-native';
 import { ScreenTemplate } from '../../components/templates';
-import { Button, Gap } from '../../components/atoms';
+import { Button, Gap, Pill } from '../../components/atoms';
 import { CoinGeckoCredit, InfoRow, OfferSides, SeekerBadge } from '../../components/molecules';
 import { explorerTxUrl } from '../../api';
 import { Routes } from '../../navigators/config/routes';
@@ -22,6 +22,7 @@ const fromOffer = (offer, role) => {
     gaveUsd: maker ? offer.receipt?.giveUsd : offer.receipt?.getUsd,
     gotUsd: maker ? offer.receipt?.getUsd : offer.receipt?.giveUsd,
     other: maker ? offer.taker : offer.maker,
+    otherDemo: !maker && Boolean(offer.demo),
     otherSeeker: offer.seeker?.[maker ? 'taker' : 'maker'],
     signature: offer.signature,
     hasValues: Boolean(offer.receipt),
@@ -79,7 +80,14 @@ const ReceiptScreen = () => {
         </>
       ) : null}
       <InfoRow label={t('receipt.with')} value={r.other} mono>
-        <SeekerBadge verified={r.otherSeeker} />
+        {r.otherDemo ? (
+          <>
+            <Gap height={Metrics.spacing.xs} />
+            <Pill tone="info" label={t('demo.trader')} />
+          </>
+        ) : (
+          <SeekerBadge verified={r.otherSeeker} />
+        )}
       </InfoRow>
       <InfoRow label={t('receipt.transaction')} value={r.signature} mono last />
       <Gap height={Metrics.spacing.sm} />

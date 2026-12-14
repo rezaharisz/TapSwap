@@ -43,7 +43,8 @@ export const formatSol = lamports => (Number(lamports) / 1e9).toLocaleString('en
 
 export const toAmountString = (value, decimals) => {
   if (!Number.isFinite(value) || value <= 0) return '';
-  return value.toFixed(Math.min(decimals, 6)).replace(/\.?0+$/, '');
+  const fixed = value.toFixed(Math.min(decimals, 6));
+  return fixed.includes('.') ? fixed.replace(/\.?0+$/, '') : fixed;
 };
 
 export const encodeOfferQr =(offerId, nonce) => [constants.qr.prefix, constants.qr.version, offerId, nonce].join(':');

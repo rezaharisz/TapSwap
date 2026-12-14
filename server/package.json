@@ -14,7 +14,9 @@
     "check:coingecko": "node scripts/check-coingecko.js",
     "demo-wallet": "node scripts/demo-wallet.js",
     "demo-tokens": "node scripts/demo-tokens.js",
-    "test-swap": "node scripts/test-swap.js"
+    "test-swap": "node scripts/test-swap.js",
+    "test": "node --test --experimental-test-module-mocks \"test/**/*.test.js\"",
+    "swap-fixtures": "node scripts/swap-fixtures.js"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",

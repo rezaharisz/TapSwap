@@ -1,5 +1,7 @@
 # TapSwap Coin
 
+[![Tests](https://github.com/rezaharisz/TapSwap/actions/workflows/tests.yml/badge.svg)](https://github.com/rezaharisz/TapSwap/actions/workflows/tests.yml)
+
 Face-to-face token swaps on Solana at a fair CoinGecko price, signed on two phones.
 
 TapSwap Coin has no token of its own. It is not related to the TapSwap Telegram game or its TAPS token. The demo-SKR,
@@ -23,6 +25,8 @@ demo-USDC and demo-BONK tokens it uses on devnet are test stand-ins for the real
    for fees when the wallet has less than 0.02 SOL. One pack per wallet per day. More devnet SOL:
    [Solana faucet](https://faucet.solana.com).
 5. A swap needs two wallets on two devices: one makes the offer and shows the QR code, the other scans it.
+6. Only one phone? Tap **Practice swap** on Home. The demo trader, a devnet wallet run by the server, lists three
+   offers at fair CoinGecko amounts and signs its side at once, so one phone goes through review, signing and receipt.
 
 Wallets list the demo tokens as unverified and at $0, because they are devnet mints with no market. TapSwap values each
 one at the price of the real token it stands for, and Home says so next to the balance.
@@ -169,10 +173,11 @@ address itself comes from the server, because deriving it needs an elliptic-curv
 Instruction data is read byte by byte (little-endian), because on Hermes `buf.subarray()` returns a plain
 `Uint8Array` without Buffer's read methods.
 
-### Test counterparty (devnet)
+### Demo trader (devnet)
 
-For end-to-end tests without a second phone, the server's demo wallet keeps standing offers on devnet.
-`npm run test-swap` uses them to check the whole swap path against the live API.
+For a swap without a second phone, the server's demo wallet keeps standing offers on devnet. The app shows them as
+**Practice swap** on Home (once the wallet holds demo tokens), and `npm run test-swap` uses them to check the whole
+swap path against the live API.
 
 - `GET /demo/offers` lists them, at fair amounts from CoinGecko prices: 100 demo-SKR for demo-USDC, 10,000,000
   demo-BONK for demo-USDC, and 5 demo-USDC for demo-SKR.
@@ -195,6 +200,7 @@ CoinGecko credit, which opens coingecko.com in the in-app browser, per CoinGecko
 - Onchain (GeckoTerminal) data by mint address: price for any token with a pool, including long-tail tokens with no
   coin page; token info with security fields; top holders; pools; candles; trades.
 - IDR per USD comes from CoinGecko's USDC price in both currencies.
+- When the onchain price of a featured token comes back empty (seen for USDC), its coin-level price is used instead.
 
 ### Featured tokens and devnet demo tokens
 
@@ -323,7 +329,11 @@ npm run dev
 - **Home:** the estimated balance (the wallet's tokens valued at CoinGecko prices, in USD or IDR), the wallet name and
   address, and each token with its value and 24h change. On devnet a note says that demo tokens are valued at the
   real tokens' prices. Home reloads on every visit, so a finished swap shows at once, and every 30 s while open.
-  On devnet, a wallet without demo tokens sees **Get demo tokens**, which asks the server for a starter pack.
+  On devnet, a wallet without demo tokens sees **Get demo tokens**, which asks the server for a starter pack; once it
+  holds them, **Practice swap** opens the demo trader's offers.
+- **Practice swap (devnet):** the demo trader's standing offers. Picking one opens Review offer as usual; the server
+  signs as maker at once, so the taker goes straight to signing. Review offer and Receipt label the other side "Demo
+  trader".
 - **Make offer:** "You give" lists what the wallet holds; "You get" lists the featured tokens (their demo tokens on
   devnet), then anything else the wallet holds. "You get" fills in the fair amount at CoinGecko prices; the maker can
   change it, and **Fair amount** puts it back. The price band and savings line update a moment after typing stops.
@@ -431,6 +441,25 @@ still works and may only take longer. iOS does not need it.
   draw the in-app `Logo`. Output: full icons, Android adaptive foreground (inside the 66dp safe zone) and background,
   the Android 13 themed icon (alpha channel only), the splash mark and the web favicon. It also writes
   `server/public/icon.png` (256 px), which the server serves at `/icon.png` for the wallet's connect screen.
+
+## Tests
+
+The **Tests** workflow (`.github/workflows/tests.yml`) runs both suites on every push and pull request; each commit
+shows a check, and the badge at the top shows the latest result.
+
+- **Server** (`cd server && npm test`, Node's built-in test runner): price band and pool cost estimates, the safety
+  card rules, exact amount conversion, the two-signer rules (only the priority fee may change, and only under the
+  cap), the offer QR format, and price lookup (demo mints priced as mainnet tokens, the coin-price fallback; CoinGecko
+  is mocked, so no key or network is needed).
+- **Mobile** (`cd mobile && npm test`, Jest with `jest-expo`): the transaction check the phone runs before signing,
+  against an honest swap and tampered ones (fee payer changed, wrong amount, missing or doubled side, extra transfers,
+  unknown program, token accounts for strangers), plus the formatters and the QR code.
+
+The tampered transactions are real Solana transactions built by `npm run swap-fixtures` in `server/`, which writes
+`mobile/src/utils/swapCheck/fixtures.json` (the app has no Solana library to build them itself).
+
+`npm run test-swap` in `server/` is the end-to-end check on devnet; it needs a running server and a funded demo
+wallet, so it is not part of the workflow.
 
 ## Testing with Fake Wallet
 

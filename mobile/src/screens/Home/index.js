@@ -1,7 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Copy, Gift, PlusCircle, QrCode, ScanLine, Wallet } from 'lucide-react-native';
+import { Bot, Copy, Gift, PlusCircle, QrCode, ScanLine, Wallet } from 'lucide-react-native';
 import { ScreenTemplate } from '../../components/templates';
 import { Button, Chip, Gap, Logo } from '../../components/atoms';
 import { CoinGeckoCredit, EmptyState, MenuItem, TokenRow } from '../../components/molecules';
@@ -86,6 +86,15 @@ const HomeScreen = () => {
               onPress={h.onGetDemoTokens}
               last
             />
+          </View>
+        </>
+      ) : null}
+
+      {h.showDemoTrader ? (
+        <>
+          <Gap height={Metrics.spacing.md} />
+          <View style={styles.pendingCard}>
+            <MenuItem icon={Bot} title={t('home.demoTrader')} subtitle={t('home.demoTraderDesc')} onPress={h.onDemoTrader} last />
           </View>
         </>
       ) : null}

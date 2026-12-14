@@ -15,6 +15,7 @@ const KNOWN = [
   ['cannot take your own offer', 'offerError.own'],
   ['expired before', 'offerError.expired'],
   ['changed the swap while signing', 'offerError.walletChanged'],
+  ['The price has moved', 'offerError.priceMoved'],
   ['already got demo tokens', 'home.demoTokensAlready'],
   ['Demo tokens are out', 'home.demoTokensOut'],
   ['timeout', 'api.timeout'],
