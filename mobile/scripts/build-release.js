@@ -29,7 +29,11 @@ console.log(
     `(${signed ? 'release key' : 'debug keystore'})...`,
 );
 const gradlew = process.platform === 'win32' ? 'gradlew.bat' : './gradlew';
-const result = spawnSync(gradlew, [output === 'apk' ? 'assembleRelease' : 'bundleRelease'], {
+const gradleArgs =
+  output === 'apk'
+    ? ['assembleRelease', '-PreactNativeArchitectures=armeabi-v7a,arm64-v8a']
+    : ['bundleRelease'];
+const result = spawnSync(gradlew, gradleArgs, {
   cwd: androidDir,
   env: expoEnv(selection.env),
   stdio: 'inherit',

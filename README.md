@@ -341,8 +341,10 @@ still works and may only take longer. iOS does not need it.
   from scratch, because the package name changes. Gradle daemons are stopped first, since they keep files in
   `android/` open on Windows. `npm run android` builds and runs it, `npm start` starts Metro for an installed build
   (`npm start -- --clear` after adding new folders), `npm run android:release` builds a release APK into `dist/`,
-  with the JS bundle built in, and `npm run android:bundle` an AAB. The server address comes from
-  `src/Environment.js`, or `EXPO_PUBLIC_API_URL` in `.env.local`.
+  with the JS bundle built in, and `npm run android:bundle` an AAB. The APK holds native code for phones only
+  (arm64-v8a and armeabi-v7a), which halves the native build; it does not install on an x86 emulator, so test there
+  with `npm run android`. The AAB keeps all four architectures, because Google Play sends each phone only its own.
+  The server address comes from `src/Environment.js`, or `EXPO_PUBLIC_API_URL` in `.env.local`.
 - **Version and build number** live in `mobile/version.json` (Android `versionName`/`versionCode`, iOS
   `version`/`buildNumber`). Change them with `npm run set-version -- 1.0.1`, `-- --bump` (build number + 1),
   `-- --build 12`, or a version and `--bump` together, then run the setup command again.

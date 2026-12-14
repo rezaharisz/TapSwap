@@ -103,6 +103,9 @@ jobs:
           node scripts/setup-native.js android "${flavor%-*}"
           chmod +x android/gradlew
 
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v5
+
       - name: Build
         run: |
           output="${{ inputs.build_type }}"
