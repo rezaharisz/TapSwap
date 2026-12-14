@@ -1,15 +1,10 @@
 import 'dotenv/config';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { createAssociatedTokenAccountIdempotentInstruction, createMint, createMintToCheckedInstruction, getAccount, getAssociatedTokenAddressSync, getMint } from '@solana/spl-token';
+import { createMint, getAccount, getAssociatedTokenAddressSync, getMint } from '@solana/spl-token';
 import { LAMPORTS_PER_SOL, PublicKey, Transaction, sendAndConfirmTransaction } from '@solana/web3.js';
 import { getConnection, getDemoWallet, isDevnet } from '../src/solana.js';
-
-const TOKENS = [
-  { symbol: 'SKR', decimals: 6, stock: 100_000, pack: 1_000 },
-  { symbol: 'USDC', decimals: 6, stock: 10_000, pack: 100 },
-  { symbol: 'BONK', decimals: 5, stock: 1_000_000_000, pack: 10_000_000 },
-];
+import { DEMO_TOKENS as TOKENS, mintToInstructions, units } from '../src/demoTokens.js';
 
 const jsonPath = fileURLToPath(new URL('../src/devnet-tokens.json', import.meta.url));
 const fail = message => {
@@ -54,21 +49,10 @@ for (const t of TOKENS) {
   console.log(`Created demo-${t.symbol}: ${saved[t.symbol]}`);
 }
 
-const units = (t, amount) => BigInt(amount) * 10n ** BigInt(t.decimals);
-
 const mintTo = async (owner, amountOf) => {
-  const tx = new Transaction();
-  for (const t of TOKENS) {
-    const amount = amountOf(t);
-    if (amount <= 0n) continue;
-    const ata = getAssociatedTokenAddressSync(t.mint, owner);
-    tx.add(
-      createAssociatedTokenAccountIdempotentInstruction(demo.publicKey, ata, owner, t.mint),
-      createMintToCheckedInstruction(t.mint, ata, demo.publicKey, amount, t.decimals),
-    );
-  }
-  if (!tx.instructions.length) return null;
-  return sendAndConfirmTransaction(connection, tx, [demo]);
+  const instructions = mintToInstructions(demo.publicKey, owner, amountOf);
+  if (!instructions.length) return null;
+  return sendAndConfirmTransaction(connection, new Transaction().add(...instructions), [demo]);
 };
 
 const balanceOf = async (t, owner) => {

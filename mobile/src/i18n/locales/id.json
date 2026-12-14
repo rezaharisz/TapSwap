@@ -59,7 +59,14 @@
     "offerInProgress": "Tawaran berjalan",
     "offerSummary": "{{give}} untuk {{get}}",
     "offerNeedsSign": "Seseorang memindainya. Ketuk untuk menandatangani.",
-    "showOffer": "Buka"
+    "showOffer": "Buka",
+    "getDemoTokens": "Dapatkan token demo",
+    "getDemoTokensDesc": "Token uji devnet gratis, plus SOL untuk biaya",
+    "demoTokensSending": "Mengirim…",
+    "demoTokensSent": "Token demo diterima",
+    "demoTokensSol": "Plus {{sol}} SOL untuk biaya jaringan.",
+    "demoTokensAlready": "Dompet ini sudah mendapat token demo hari ini.",
+    "demoTokensOut": "Token demo hari ini sudah habis. Coba lagi besok."
   },
   "market": {
     "dataBy": "Data harga dari"

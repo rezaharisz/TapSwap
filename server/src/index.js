@@ -12,6 +12,7 @@ import { pricesFor } from './prices.js';
 import { FEATURED_TOKENS, priceMintOf } from './tokens.js';
 import { isDevnet } from './solana.js';
 import * as offers from './offers.js';
+import { sendStarterPack } from './demoTokens.js';
 
 const port = Number(process.env.PORT ?? 8787);
 const MAX_MINTS_PER_CALL = 30;
@@ -156,6 +157,11 @@ app.post('/offers/:id/cancel', c => c.json(offers.cancelOffer(c.req.param('id'),
 if (isDevnet()) {
   app.get('/demo/offers', async c => c.json({ offers: await offers.listDemoOffers() }));
   app.post('/demo/offers/:id/take', async c => c.json(await offers.takeDemoOffer(c.req.param('id'), await body(c))));
+  app.post('/demo/starter-pack', async c => {
+    const { address } = await body(c);
+    need(BASE58_ADDRESS.test(address ?? ''), 'Invalid wallet address');
+    return c.json(await sendStarterPack(address));
+  });
 }
 
 serve({ fetch: app.fetch, port }, info => console.log(`TapSwap server on http://localhost:${info.port}`));

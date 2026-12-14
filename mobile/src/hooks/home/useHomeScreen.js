@@ -109,6 +109,23 @@ export const useHomeScreen = () => {
     [currency, dispatch],
   );
 
+  const devnet = getEnvVars().cluster === 'devnet';
+  const hasDemoTokens = tokens?.some(x => x.symbol?.startsWith('demo-')) ?? true;
+  const [claiming, setClaiming] = useState(false);
+  const onGetDemoTokens = useCallback(async () => {
+    if (claiming) return;
+    setClaiming(true);
+    try {
+      const pack = await api.starterPack(account.address);
+      showSuccess(t('home.demoTokensSent'), pack.sol ? t('home.demoTokensSol', { sol: pack.sol }) : undefined);
+      await load();
+    } catch (e) {
+      showError(e);
+    } finally {
+      setClaiming(false);
+    }
+  }, [account.address, claiming, load, t]);
+
   const [scanning, setScanning] = useState(false);
   const onMakeOffer = useCallback(() => navigation.navigate(Routes.MakeOfferScreen), [navigation]);
 
@@ -130,7 +147,10 @@ export const useHomeScreen = () => {
   );
 
   return {
-    demoPrices: getEnvVars().cluster === 'devnet',
+    demoPrices: devnet,
+    showDemoTokens: devnet && !hasDemoTokens,
+    claiming,
+    onGetDemoTokens,
     account,
     tokens,
     total,

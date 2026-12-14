@@ -59,7 +59,14 @@
     "offerInProgress": "Offer in progress",
     "offerSummary": "{{give}} for {{get}}",
     "offerNeedsSign": "Someone scanned it. Tap to sign.",
-    "showOffer": "Open"
+    "showOffer": "Open",
+    "getDemoTokens": "Get demo tokens",
+    "getDemoTokensDesc": "Free devnet test tokens, plus SOL for fees",
+    "demoTokensSending": "Sending…",
+    "demoTokensSent": "Demo tokens received",
+    "demoTokensSol": "Plus {{sol}} SOL for network fees.",
+    "demoTokensAlready": "This wallet already got demo tokens today.",
+    "demoTokensOut": "No demo tokens left for today. Try again tomorrow."
   },
   "market": {
     "dataBy": "Price data by"

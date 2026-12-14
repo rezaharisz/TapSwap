@@ -2,7 +2,64 @@
 
 Face-to-face token swaps on Solana at a fair CoinGecko price, signed on two phones.
 
-TapSwap Coin has no token of its own. It is not related to the TapSwap Telegram game or its TAPS token.
+TapSwap Coin has no token of its own. It is not related to the TapSwap Telegram game or its TAPS token. The demo-SKR,
+demo-USDC and demo-BONK tokens it uses on devnet are test stand-ins for the real tokens, with no value of their own
+(see [Featured tokens and devnet demo tokens](#featured-tokens-and-devnet-demo-tokens)).
+
+- **Android APK:** [download](https://drive.google.com/file/d/1-KrJoFpTGmt0T6VCrXW8FnmBmdtilBwI/view?usp=sharing)
+  (phones with arm64-v8a or armeabi-v7a; runs on devnet against the hosted server)
+- **Demo video:** _link coming_
+
+| Home | Make offer | Review offer | Receipt |
+| ---- | ---------- | ------------ | ------- |
+| ![Home](docs/home.png) | ![Make offer](docs/make-offer.png) | ![Review offer](docs/review-offer.jpg) | ![Receipt](docs/receipt.jpg) |
+
+## Try it
+
+1. Install the APK on an Android phone.
+2. Install a Mobile Wallet Adapter wallet (Solflare, or Seed Vault Wallet on a Seeker) and switch it to devnet.
+3. Open TapSwap Coin and tap **Connect with Seeker**.
+4. Tap **Get demo tokens** on Home: 1,000 demo-SKR, 100 demo-USDC and 10,000,000 demo-BONK, plus 0.05 devnet SOL
+   for fees when the wallet has less than 0.02 SOL. One pack per wallet per day. More devnet SOL:
+   [Solana faucet](https://faucet.solana.com).
+5. A swap needs two wallets on two devices: one makes the offer and shows the QR code, the other scans it.
+
+Wallets list the demo tokens as unverified and at $0, because they are devnet mints with no market. TapSwap values each
+one at the price of the real token it stands for, and Home says so next to the balance.
+
+## How CoinGecko API is used
+
+CoinGecko data decides every number the two people agree on. The server is the only place that holds the API key and
+caches each call; the app reaches CoinGecko only through it.
+
+- **Fair amount:** "You get" on Make offer fills in the amount worth the same as what the maker gives, at CoinGecko
+  USD prices (coin prices, or GeckoTerminal onchain prices by mint for long-tail tokens with no coin page).
+- **Price band:** green, yellow or red for how far an offer is from the fair price; yellow and red make the taker
+  confirm.
+- **Savings line:** what the same trade would cost on the token's deepest trusted pool (CoinGecko onchain pools).
+- **Safety card:** honeypot flag, mint and freeze authority, top-10 holders, pool liquidity and pool age from
+  CoinGecko onchain token info, holders and pools.
+- **Home and history:** wallet balances in USD or IDR with 24h change; every receipt memo records both sides'
+  CoinGecko values at swap time.
+- **Attribution:** every screen with CoinGecko data shows the credit and opens coingecko.com.
+
+Details: [CoinGecko](#coingecko).
+
+## How Solana Mobile is used
+
+- **Seeker Connect and Mobile Wallet Adapter:** the app started from Solana Mobile's `expo-kit-minimal` template and
+  connects with the native "Connect with Seeker" button. Keys stay in the wallet (Seed Vault on a Seeker).
+- **Two signers on two phones:** the maker's wallet signs with `signTransactions`, the taker's wallet adds its
+  signature and sends with `signAndSendTransactions`, all in one atomic swap transaction.
+- **Seeker verified badge:** each side sees whether the other wallet holds a Seeker Genesis Token, checked with
+  `@solana-mobile/skr-genesis-token`.
+- **SKR first:** SKR leads the token picker and the featured tokens.
+- **Native Android:** the camera scans the QR code, and a foreground service keeps the app awake while the wallet app
+  is on top.
+
+Details: [Wallet](#wallet), [Seeker verified badge](#seeker-verified-badge).
+
+## Project layout
 
 - `mobile/`: the Android app (React Native, Expo). Code rules: [mobile/STRUCTURE.md](mobile/STRUCTURE.md).
 - `server/`: the API. It relays CoinGecko data (the API key stays on the server), keeps the offers, and builds the
@@ -220,7 +277,9 @@ npm run dev
   (1,000 demo-SKR, 100 demo-USDC, 10,000,000 demo-BONK) to each address. The demo wallet is the mint authority and
   pays all fees; there is no freeze authority, so it can mint more but never lock anyone's tokens. Decimals match the
   mainnet mints (6, 6 and 5). Mint addresses are saved to `src/devnet-tokens.json`, which is committed: they are
-  public, and the server reads them.
+  public, and the server reads them. Token list and pack sizes live in `src/demoTokens.js`, shared with the
+  `/demo/starter-pack` route. The route allows one pack per wallet per day and 200 packs a day in all (counted in
+  memory, so a restart resets them), and stops adding SOL when the demo wallet is down to 0.2 SOL.
 - `npm run test-swap` (with the server running): an end-to-end test on devnet through the HTTP API. A throwaway wallet
   gets 0.02 devnet SOL and 1,000,000 demo-BONK, then (1) makes an offer that the demo wallet takes, person to person,
   and (2) takes a standing demo offer twice: the first creates its token account, the second finds every account in
@@ -250,6 +309,7 @@ npm run dev
 | `POST /offers/:id/refresh`                                             | `{ reopen? }`                                                                                                               |
 | `POST /offers/:id/cancel`                                              |                                                                                                                             |
 | `GET /demo/offers`, `POST /demo/offers/:id/take`                       | Demo counterparty (devnet only).                                                                                            |
+| `POST /demo/starter-pack`                                              | `{ address }`: mints a starter pack of demo tokens to the wallet, plus 0.05 SOL if it has under 0.02 (devnet only).         |
 
 ## Mobile app
 
@@ -263,6 +323,7 @@ npm run dev
 - **Home:** the estimated balance (the wallet's tokens valued at CoinGecko prices, in USD or IDR), the wallet name and
   address, and each token with its value and 24h change. On devnet a note says that demo tokens are valued at the
   real tokens' prices. Home reloads on every visit, so a finished swap shows at once, and every 30 s while open.
+  On devnet, a wallet without demo tokens sees **Get demo tokens**, which asks the server for a starter pack.
 - **Make offer:** "You give" lists what the wallet holds; "You get" lists the featured tokens (their demo tokens on
   devnet), then anything else the wallet holds. "You get" fills in the fair amount at CoinGecko prices; the maker can
   change it, and **Fair amount** puts it back. The price band and savings line update a moment after typing stops.
