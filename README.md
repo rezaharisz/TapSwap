@@ -353,7 +353,7 @@ still works and may only take longer. iOS does not need it.
 - **CI:** the **Android CI** GitHub Actions workflow (run it from the Actions tab) builds a staging APK, prod APK or
   prod AAB, and can set a new version and/or add 1 to the build number first; it then commits `version.json` back to
   the branch. The build is kept as a run artifact (APK 7 days, AAB 14), and older builds of the same kind are
-  deleted. The `api_url` input sets the server, the hosted one by default. Signing uses the repo secrets
+  deleted. Signing uses the repo secrets
   `<STAG|PROD>_KEYSTORE_BASE64`, `_STORE_PASSWORD`, `_KEY_ALIAS` and `_KEY_PASSWORD`, which
   `scripts/set-android-secrets.ps1` uploads from `credentials/` with the GitHub CLI; without them, the debug keystore.
 - `plugins/withCmakeVersion.js` pins CMake for every native part of the Android build. CMake 3.22.1 ships ninja 1.10,
@@ -422,11 +422,11 @@ Each device's Fake Wallet has its own keypair, so a phone and the emulator act a
 offer and shows the QR code, the other scans it. For the emulator to scan with the laptop webcam, set its back camera
 to _Webcam0_ in the Android Studio Device Manager (Edit device, Advanced settings).
 
-Both devices need to reach the same server. The simplest is the hosted one: set
-`EXPO_PUBLIC_API_URL=https://tapswap-server-production.up.railway.app` in `mobile/.env.local`.
+Both devices need to reach the same server. By default both flavors use the hosted one
+(`https://tapswap-server-production.up.railway.app`, set in `mobile/src/Environment.js`), so nothing needs setting.
 
-To use a server on your computer instead (`npm run dev` in `server/`, port 8787): the emulator reaches it at
-`10.0.2.2:8787`, the default. A real phone cannot use that address. Either:
+To use a server on your computer instead (`npm run dev` in `server/`, port 8787): the emulator reaches it with
+`EXPO_PUBLIC_API_URL=http://10.0.2.2:8787` in `mobile/.env.local`. A real phone cannot use that address. Either:
 
 - over USB: forward the port, and set `EXPO_PUBLIC_API_URL=http://localhost:8787` in `mobile/.env.local`:
 

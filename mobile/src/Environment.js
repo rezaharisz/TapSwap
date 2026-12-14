@@ -1,11 +1,12 @@
 import Constants from 'expo-constants';
 
-// Server address and Solana chain per build flavor. For a phone, set EXPO_PUBLIC_API_URL in
-// .env.local (see .env.example).
+// Server address and Solana chain per build flavor. EXPO_PUBLIC_API_URL in .env.local overrides
+// the address, e.g. for a server on this PC (see .env.example).
+// TODO: setup the prod baseurl when its ready
 const ENV = {
   staging: {
     name: 'staging',
-    apiUrl: process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:8787',
+    apiUrl: process.env.EXPO_PUBLIC_API_URL || 'https://tapswap-server-production.up.railway.app',
     cluster: 'devnet',
     chain: 'solana:devnet',
   },

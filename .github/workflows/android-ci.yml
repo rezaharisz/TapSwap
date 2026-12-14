@@ -22,11 +22,6 @@ on:
         required: false
         default: false
         type: boolean
-      api_url:
-        description: "Baseurl for the app"
-        required: true
-        default: "https://tapswap-server-production.up.railway.app"
-        type: string
 
 permissions:
   contents: write
@@ -109,8 +104,6 @@ jobs:
           chmod +x android/gradlew
 
       - name: Build
-        env:
-          EXPO_PUBLIC_API_URL: ${{ inputs.api_url }}
         run: |
           output="${{ inputs.build_type }}"
           node scripts/build-release.js "${output#*-}"
