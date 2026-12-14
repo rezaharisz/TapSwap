@@ -3,6 +3,10 @@
 //   staging -> com.rezadev.tapswapcoinbeta, "TapSwap Coin Beta", icon with a BETA badge
 //   prod    -> com.rezadev.tapswapcoin,     "TapSwap Coin"
 // Icons are rendered from src/assets/app-icons/logo-mark.js with `npm run icons`.
+// Version and build number: version.json (npm run set-version).
+// Release signing: STAG_/PROD_ keys in credentials/signing.properties if present, else the debug keystore.
+const { version, buildNumber } = require('./version.json');
+
 const APP_ENV = process.env.APP_ENV ?? 'staging';
 const ICONS = './src/assets/app-icons';
 
@@ -35,16 +39,18 @@ module.exports = {
     name: flavor.name,
     slug: 'tapswapcoin',
     scheme: flavor.scheme,
-    version: '0.1.0',
+    version,
     orientation: 'portrait',
     icon: flavor.icon,
     userInterfaceStyle: 'light',
     ios: {
       supportsTablet: false,
       bundleIdentifier: flavor.bundleId,
+      buildNumber: String(buildNumber),
     },
     android: {
       package: flavor.bundleId,
+      versionCode: buildNumber,
       icon: flavor.icon,
       adaptiveIcon: {
         foregroundImage: flavor.adaptiveIcon,
@@ -68,6 +74,10 @@ module.exports = {
       ],
       ['./plugins/withCmakeVersion', { version: '3.31.6' }],
       './plugins/withWindowBackground',
+      [
+        './plugins/withReleaseSigning',
+        { propertiesFile: './credentials/signing.properties', prefix: APP_ENV === 'prod' ? 'PROD' : 'STAG' },
+      ],
       ['expo-navigation-bar', { enforceContrast: false, style: 'light' }],
     ],
     extra: {

@@ -340,9 +340,22 @@ still works and may only take longer. iOS does not need it.
 - `npm run android:setup:<staging|prod>` generates the native project for one flavor; switching flavor regenerates it
   from scratch, because the package name changes. Gradle daemons are stopped first, since they keep files in
   `android/` open on Windows. `npm run android` builds and runs it, `npm start` starts Metro for an installed build
-  (`npm start -- --clear` after adding new folders), and `npm run android:release` builds a release APK into `dist/`,
-  with the JS bundle built in. The release APK is signed with a development keystore; a Play Store build would use
-  its own upload key. The server address comes from `src/Environment.js`, or `EXPO_PUBLIC_API_URL` in `.env.local`.
+  (`npm start -- --clear` after adding new folders), `npm run android:release` builds a release APK into `dist/`,
+  with the JS bundle built in, and `npm run android:bundle` an AAB. The server address comes from
+  `src/Environment.js`, or `EXPO_PUBLIC_API_URL` in `.env.local`.
+- **Version and build number** live in `mobile/version.json` (Android `versionName`/`versionCode`, iOS
+  `version`/`buildNumber`). Change them with `npm run set-version -- 1.0.1`, `-- --bump` (build number + 1),
+  `-- --build 12`, or a version and `--bump` together, then run the setup command again.
+- **Release signing:** each flavor has its own key, described in `mobile/credentials/signing.properties` with the
+  prefix `STAG_` or `PROD_`: `STORE_FILE` (relative to that folder), `STORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
+  Without the file, release builds use the debug keystore. `credentials/` is git-ignored. Keep the keys safe: an app
+  update must be signed with the same key.
+- **CI:** the **Android CI** GitHub Actions workflow (run it from the Actions tab) builds a staging APK, prod APK or
+  prod AAB, and can set a new version and/or add 1 to the build number first; it then commits `version.json` back to
+  the branch. The build is kept as a run artifact (APK 7 days, AAB 14), and older builds of the same kind are
+  deleted. The `api_url` input sets the server, the hosted one by default. Signing uses the repo secrets
+  `<STAG|PROD>_KEYSTORE_BASE64`, `_STORE_PASSWORD`, `_KEY_ALIAS` and `_KEY_PASSWORD`, which
+  `scripts/set-android-secrets.ps1` uploads from `credentials/` with the GitHub CLI; without them, the debug keystore.
 - `plugins/withCmakeVersion.js` pins CMake for every native part of the Android build. CMake 3.22.1 ships ninja 1.10,
   which cannot open paths over 260 characters on Windows, and react-native-gesture-handler and
   react-native-reanimated have longer object paths. CMake 3.31 ships ninja 1.12, which honours Windows long paths

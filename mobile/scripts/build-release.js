@@ -3,6 +3,12 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { ROOT, expoEnv, readConfig, requireSetup } = require('./native-config');
 
+const [output = 'apk'] = process.argv.slice(2);
+if (!['apk', 'aab'].includes(output)) {
+  console.error('Usage: node scripts/build-release.js [apk|aab]');
+  process.exit(1);
+}
+
 let selection;
 try {
   selection = requireSetup(readConfig(), 'android');
@@ -17,9 +23,13 @@ if (!fs.existsSync(androidDir)) {
   process.exit(1);
 }
 
-console.log(`Building TapSwap Coin ${selection.env.toUpperCase()} release APK...`);
+const signed = fs.existsSync(path.join(ROOT, 'credentials', 'signing.properties'));
+console.log(
+  `Building TapSwap Coin ${selection.env.toUpperCase()} release ${output.toUpperCase()} ` +
+    `(${signed ? 'release key' : 'debug keystore'})...`,
+);
 const gradlew = process.platform === 'win32' ? 'gradlew.bat' : './gradlew';
-const result = spawnSync(gradlew, ['assembleRelease'], {
+const result = spawnSync(gradlew, [output === 'apk' ? 'assembleRelease' : 'bundleRelease'], {
   cwd: androidDir,
   env: expoEnv(selection.env),
   stdio: 'inherit',
@@ -27,12 +37,15 @@ const result = spawnSync(gradlew, ['assembleRelease'], {
 });
 if (result.status !== 0) process.exit(result.status ?? 1);
 
-const apk = path.join(androidDir, 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk');
-const { version } = require(path.join(ROOT, 'package.json'));
+const built =
+  output === 'apk'
+    ? path.join(androidDir, 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk')
+    : path.join(androidDir, 'app', 'build', 'outputs', 'bundle', 'release', 'app-release.aab');
+const { version, buildNumber } = require(path.join(ROOT, 'version.json'));
 const outDir = path.join(ROOT, 'dist');
 fs.mkdirSync(outDir, { recursive: true });
-const name = selection.env === 'prod' ? `TapSwapCoin-${version}.apk` : `TapSwapCoin-beta-${version}.apk`;
-const out = path.join(outDir, name);
-fs.copyFileSync(apk, out);
-console.log(`\nRelease APK: ${out} (${(fs.statSync(out).size / 1024 / 1024).toFixed(1)} MB)`);
-console.log('Install on a connected phone: adb install -r "' + out + '"');
+const base = selection.env === 'prod' ? 'TapSwapCoin' : 'TapSwapCoin-beta';
+const out = path.join(outDir, `${base}-${version}-${buildNumber}.${output}`);
+fs.copyFileSync(built, out);
+console.log(`\nRelease ${output.toUpperCase()}: ${out} (${(fs.statSync(out).size / 1024 / 1024).toFixed(1)} MB)`);
+if (output === 'apk') console.log('Install on a connected phone: adb install -r "' + out + '"');

@@ -47,3 +47,6 @@ yarn-error.*
 # Build output of the local native modules
 /modules/*/android/build/
 /.native-config.json
+
+# Release signing (credentials/signing.properties + keystore)
+/credentials/
