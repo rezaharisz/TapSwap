@@ -15,6 +15,7 @@ import { LoadingScreen } from './components/organisms/LoadingScreen';
 import { store } from './redux/store';
 import { hydrateWallet } from './redux/WalletReducer';
 import { hydrateCurrency } from './redux/MarketReducer';
+import { hydrateOnboarding } from './redux/OnboardingReducer';
 import { initLanguage } from './i18n';
 import RootNavigator from './navigators/RootNavigator';
 import variable from './styles/variable';
@@ -50,6 +51,7 @@ const AppContent = () => {
       setReady(true);
       NativeSplash.hideAsync().catch(() => {});
       dispatch(hydrateCurrency());
+      dispatch(hydrateOnboarding());
       dispatch(hydrateWallet());
     };
     load();
