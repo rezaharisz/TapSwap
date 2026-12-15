@@ -8,9 +8,10 @@ TapSwap Coin has no token of its own. It is not related to the TapSwap Telegram 
 demo-USDC and demo-BONK tokens it uses on devnet are test stand-ins for the real tokens, with no value of their own
 (see [Featured tokens and devnet demo tokens](#featured-tokens-and-devnet-demo-tokens)).
 
-- **Android APK:** [download](https://drive.google.com/file/d/1-KrJoFpTGmt0T6VCrXW8FnmBmdtilBwI/view?usp=sharing)
+- **Android APK:** [download](https://github.com/rezaharisz/TapSwap/releases/download/V1.0.1-2/TapSwapCoin-1.0.0-2.apk)
+  from the [release page](https://github.com/rezaharisz/TapSwap/releases/tag/V1.0.1-2)
   (phones with arm64-v8a or armeabi-v7a; runs on devnet against the hosted server)
-- **Demo video:** _link coming_
+- **Demo video:** [watch on YouTube](https://youtu.be/InmZ7cByceI)
 
 | Home | Make offer | Review offer | Receipt |
 | ---- | ---------- | ------------ | ------- |
