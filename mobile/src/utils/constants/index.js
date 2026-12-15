@@ -6,7 +6,7 @@ export default {
     icon: 'icon.png',
   }),
 
-  // Offer QR / NFC payload (draft 5.2): ts:1:<offerId>:<nonce>
+  // Offer QR payload (draft 5.2): ts:1:<offerId>:<nonce>
   qr: Object.freeze({
     prefix: 'ts',
     version: '1',
@@ -28,6 +28,7 @@ export default {
   storageKey: Object.freeze({
     appLanguage: 'ts_app_language',
     currency: 'ts_currency',
+    onboarded: 'ts_onboarded',
   }),
 
   currency: Object.freeze({

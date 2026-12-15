@@ -2,6 +2,7 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useSelector } from 'react-redux';
 import SplashScreen from '../screens/Splash';
+import OnboardingScreen from '../screens/Onboarding';
 import ConnectScreen from '../screens/Connect';
 import BottomTabNavigator from './BottomTabNavigator';
 import MakeOfferScreen from '../screens/MakeOffer';
@@ -17,11 +18,14 @@ const Stack = createNativeStackNavigator();
 const RootNavigator = () => {
   const isHydrated = useSelector(state => state.wallet.isHydrated);
   const isConnected = useSelector(state => Boolean(state.wallet.account));
+  const isOnboarded = useSelector(state => state.onboarding.isOnboarded);
 
   return (
     <Stack.Navigator screenOptions={noHeader}>
-      {!isHydrated ? (
+      {!isHydrated || isOnboarded === null ? (
         <Stack.Screen name={Routes.SplashScreen} component={SplashScreen} />
+      ) : !isConnected && !isOnboarded ? (
+        <Stack.Screen name={Routes.OnboardingScreen} component={OnboardingScreen} />
       ) : !isConnected ? (
         <>
           <Stack.Screen name={Routes.ConnectScreen} component={ConnectScreen} />

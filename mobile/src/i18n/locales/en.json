@@ -29,8 +29,30 @@
     "disconnectConfirm": "Disconnect this wallet?",
     "disconnectDesc": "Your tokens stay in your wallet. TapSwap Coin only forgets the connection."
   },
+  "onboarding": {
+    "page1": {
+      "title": "Swap face to face",
+      "body": "TapSwap Coin lets you swap tokens with the person in front of you, straight from wallet to wallet."
+    },
+    "page2": {
+      "title": "A fair price, from CoinGecko",
+      "body": "Make an offer and the app fills in a fair amount from live CoinGecko prices. Green means fair, yellow or red means look twice."
+    },
+    "page3": {
+      "title": "Check before you sign",
+      "body": "Scan the offer's QR code. Your phone checks the price again and runs a safety check on the token, using CoinGecko's onchain data."
+    },
+    "page4": {
+      "title": "Nobody sends first",
+      "body": "You both sign one Solana transaction. Either both transfers happen, or neither does."
+    },
+    "back": "Back",
+    "next": "Next",
+    "skip": "Skip",
+    "start": "Get started"
+  },
   "connect": {
-    "point1": "Scan a QR or tap phones to swap with the person in front of you.",
+    "point1": "Scan the other person's QR code to swap with them, face to face.",
     "point2": "See the fair price and a safety check on every token before you sign.",
     "point3": "Both sides move in one Solana transaction. Nobody has to send first."
   },

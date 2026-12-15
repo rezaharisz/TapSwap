@@ -1,5 +1,6 @@
 export const Routes = Object.freeze({
   SplashScreen: 'SplashScreen',
+  OnboardingScreen: 'OnboardingScreen',
   ConnectScreen: 'ConnectScreen',
   MainTabs: 'MainTabs',
 

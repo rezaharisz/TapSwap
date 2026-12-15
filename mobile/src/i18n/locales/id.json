@@ -29,8 +29,30 @@
     "disconnectConfirm": "Putuskan dompet ini?",
     "disconnectDesc": "Tokenmu tetap di dompetmu. TapSwap Coin hanya melupakan koneksinya."
   },
+  "onboarding": {
+    "page1": {
+      "title": "Tukar secara langsung",
+      "body": "TapSwap Coin memungkinkanmu menukar token dengan orang di depanmu, langsung dari dompet ke dompet."
+    },
+    "page2": {
+      "title": "Harga wajar dari CoinGecko",
+      "body": "Buat penawaran dan aplikasi mengisi jumlah yang wajar dari harga CoinGecko terkini. Hijau berarti wajar, kuning atau merah berarti periksa lagi."
+    },
+    "page3": {
+      "title": "Periksa sebelum menandatangani",
+      "body": "Pindai kode QR penawaran. Ponselmu memeriksa harganya lagi dan menjalankan cek keamanan token dengan data onchain CoinGecko."
+    },
+    "page4": {
+      "title": "Tidak ada yang kirim duluan",
+      "body": "Kalian berdua menandatangani satu transaksi Solana. Kedua transfer terjadi bersamaan, atau tidak sama sekali."
+    },
+    "back": "Kembali",
+    "next": "Lanjut",
+    "skip": "Lewati",
+    "start": "Mulai"
+  },
   "connect": {
-    "point1": "Pindai QR atau tempelkan ponsel untuk bertukar dengan orang di depanmu.",
+    "point1": "Pindai kode QR orang lain untuk bertukar dengannya, secara langsung.",
     "point2": "Lihat harga wajar dan cek keamanan setiap token sebelum kamu menandatangani.",
     "point3": "Kedua sisi berpindah dalam satu transaksi Solana. Tidak ada yang harus kirim duluan."
   },
